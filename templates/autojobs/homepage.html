@@ -1,0 +1,123 @@
+{% extends 'autojobs/base.html' %}
+
+{% block title %}AutoEdge - Find Repair Shops Near You{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h1 class="display-4 fw-bold mb-4">Find a Repair Shop Near You</h1>
+                <p class="lead mb-4">Get your vehicle fixed by trusted mechanics in your area. Quick, reliable, and affordable.</p>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'my_bookings' %}" class="btn btn-light btn-lg me-3">My Bookings</a>
+                    <a href="#featured" class="btn btn-outline-light btn-lg">Browse Shops</a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-light btn-lg me-3">Login</a>
+                    <a href="{% url 'signup' %}" class="btn btn-outline-light btn-lg">Sign Up</a>
+                {% endif %}
+            </div>
+            <div class="col-md-6 text-center">
+                <div style="font-size: 100px;">🚗</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="row mb-5">
+        <div class="col-md-4 text-center mb-4">
+            <div style="font-size: 50px;">📍</div>
+            <h4>Find Nearby</h4>
+            <p>Discover shops within your chosen radius</p>
+        </div>
+        <div class="col-md-4 text-center mb-4">
+            <div style="font-size: 50px;">⭐</div>
+            <h4>Expert Mechanics</h4>
+            <p>Certified professionals with great reviews</p>
+        </div>
+        <div class="col-md-4 text-center mb-4">
+            <div style="font-size: 50px;">📅</div>
+            <h4>Easy Booking</h4>
+            <p>Schedule repairs in just a few taps</p>
+        </div>
+    </div>
+
+    <h2 id="featured" class="mb-4">Featured Repair Shops</h2>
+    {% if shops %}
+    <div class="row">
+        {% for shop in shops %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{{ shop.name }}</h5>
+                    <p class="card-text text-muted small">{{ shop.address }}</p>
+                    <div class="mb-3">
+                        <span class="badge badge-primary">{{ shop.rating }} ⭐</span>
+                        <span class="badge badge-secondary">{{ shop.reviews_count }} reviews</span>
+                    </div>
+                    <p class="card-text small"><strong>Services:</strong></p>
+                    <ul class="small">
+                        {% for service in shop.services %}
+                            <li>{{ service }}</li>
+                        {% empty %}
+                            <li>General repairs</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div class="card-footer bg-white border-top">
+                    <a href="{% url 'shop_detail' shop.id %}" class="btn btn-primary btn-sm w-100">View & Book</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        No shops available at the moment.
+    </div>
+    {% endif %}
+</div>
+
+<section class="bg-light py-5">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-3 mb-4">
+                <h3 class="text-primary">500+</h3>
+                <p>Repair Shops</p>
+            </div>
+            <div class="col-md-3 mb-4">
+                <h3 class="text-primary">10K+</h3>
+                <p>Happy Customers</p>
+            </div>
+            <div class="col-md-3 mb-4">
+                <h3 class="text-primary">99%</h3>
+                <p>Customer Satisfaction</p>
+            </div>
+            <div class="col-md-3 mb-4">
+                <h3 class="text-primary">24/7</h3>
+                <p>Support</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <h3>How It Works</h3>
+            <ol>
+                <li><strong>Sign Up</strong> - Create your account in seconds</li>
+                <li><strong>Find Shops</strong> - Browse nearby repair shops by location</li>
+                <li><strong>Check Reviews</strong> - Read what other customers say</li>
+                <li><strong>Book Now</strong> - Schedule your repair appointment</li>
+                <li><strong>Get Fixed</strong> - Drive away with a perfectly repaired vehicle</li>
+            </ol>
+        </div>
+        <div class="col-md-6 text-center">
+            <div style="font-size: 150px;">🔧</div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

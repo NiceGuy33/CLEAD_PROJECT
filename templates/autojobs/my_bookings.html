@@ -1,0 +1,54 @@
+{% extends 'autojobs/base.html' %}
+
+{% block title %}My Bookings - AutoEdge{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h2 class="mb-4">My Bookings</h2>
+
+    {% if bookings %}
+        <div class="row">
+            {% for booking in bookings %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-header bg-light">
+                        <span class="badge badge-{% if booking.status == 'completed' %}success{% elif booking.status == 'cancelled' %}danger{% else %}warning{% endif %}">
+                            {{ booking.get_status_display|default:booking.status }}
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ booking.shop.name }}</h5>
+                        <p class="card-text text-muted small">{{ booking.shop.address }}</p>
+                        
+                        <div class="mb-3">
+                            <p class="mb-1"><strong>Service:</strong> {{ booking.service_type|default:"General" }}</p>
+                            {% if booking.datetime %}
+                                <p class="mb-1"><strong>Date & Time:</strong> {{ booking.datetime|date:"M d, Y H:i" }}</p>
+                            {% endif %}
+                            <p class="mb-0"><strong>Booked:</strong> {{ booking.created_at|date:"M d, Y" }}</p>
+                        </div>
+
+                        {% if booking.notes %}
+                            <p class="small"><strong>Notes:</strong> {{ booking.notes }}</p>
+                        {% endif %}
+
+                        <div class="text-muted small">
+                            <p class="mb-0">📞 {{ booking.shop.phone }}</p>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white border-top">
+                        <a href="{% url 'shop_detail' booking.shop.id %}" class="btn btn-sm btn-outline-primary">View Shop</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info text-center py-5">
+            <h5>No bookings yet</h5>
+            <p class="mb-0">Start exploring repair shops and make your first booking!</p>
+            <a href="{% url 'homepage' %}" class="btn btn-primary mt-3">Browse Shops</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

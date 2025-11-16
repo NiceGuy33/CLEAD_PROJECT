@@ -1,0 +1,7 @@
+Django>=4.2,<6
+psycopg2-binary>=2.9
+djangorestframework>=3.13
+djangorestframework-simplejwt>=4.8
+gunicorn
+django-cors-headers>=4.0
+python-dotenv>=1.0
