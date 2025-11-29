@@ -1,0 +1,40 @@
+{% extends 'autojobs/base.html' %}
+
+{% block title %}Reschedule Booking - AutoEdge{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-6 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">📅 Reschedule Booking</h3>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h5>{{ booking.shop.name }}</h5>
+                        <p class="text-muted">Current Date & Time: {{ booking.datetime|date:"F d, Y g:i A" }}</p>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">New Date</label>
+                            <input type="date" class="form-control" name="date" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">New Time</label>
+                            <input type="time" class="form-control" name="time" required>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">Reschedule Booking</button>
+                            <a href="{% url 'my_bookings' %}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

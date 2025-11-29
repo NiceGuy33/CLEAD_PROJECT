@@ -1,0 +1,53 @@
+{% extends 'autojobs/base.html' %}
+
+{% block title %}Emergency Services - AutoEdge{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="alert alert-danger mb-4">
+        <h4>🚨 24/7 Emergency Services</h4>
+        <p class="mb-0">These shops are available 24 hours a day, 7 days a week for emergency roadside assistance.</p>
+    </div>
+
+    {% if shops %}
+        <div class="row">
+            {% for shop in shops %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 shadow-sm border-danger">
+                    <div class="card-header bg-danger text-white">
+                        <span class="badge bg-light text-danger">24/7 Available</span>
+                        <h5 class="mb-0 mt-2">{{ shop.name }}</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted small">{{ shop.address }}</p>
+                        <div class="mb-2">
+                            <span class="badge bg-warning text-dark">⭐ {{ shop.rating|default:"0.0" }}</span>
+                            <span class="badge bg-info">{{ shop.reviews_count }} reviews</span>
+                            {% if shop.distance_km %}
+                            <span class="badge bg-secondary">{{ shop.distance_km }} km away</span>
+                            {% endif %}
+                        </div>
+                        {% if shop.phone %}
+                        <p class="small mb-2">📞 {{ shop.phone }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="card-footer bg-white">
+                        <a href="{% url 'shop_detail' shop.id %}" class="btn btn-sm btn-danger">Book Now</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info text-center py-5">
+            <h5>No 24/7 shops available</h5>
+            <p class="mb-0">Check back later for emergency service providers.</p>
+        </div>
+    {% endif %}
+
+    <div class="text-center mt-4">
+        <a href="{% url 'homepage' %}" class="btn btn-outline-primary">← Back to Home</a>
+    </div>
+</div>
+{% endblock %}
+

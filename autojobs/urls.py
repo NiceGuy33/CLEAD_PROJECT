@@ -1,8 +1,8 @@
 from django.urls import path
-from . import views
+from . import web_views as views
 
 urlpatterns = [
-    path('shops/', views.shop_list, name='shop-list'),
-    path('shops/<int:pk>/', views.shop_detail, name='shop-detail'),
-    path('shops/nearby/', views.shops_nearby, name='shop-nearby'),
+    path('shops/', views.all_shops, name='shop-list'),
+    path('shops/<int:shop_id>/', views.shop_detail, name='shop-detail'),
+    path('shops/nearby/', views.all_shops, name='shop-nearby'),
 ]

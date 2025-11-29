@@ -1,0 +1,53 @@
+{% extends 'autojobs/base.html' %}
+
+{% block title %}Help & Support - AutoEdge{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <h2 class="mb-4">💬 Help & Support</h2>
+
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Frequently Asked Questions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h6>How do I book a service?</h6>
+                        <p class="text-muted">Browse shops, select a service type, choose date and time, and confirm your booking.</p>
+                    </div>
+                    <div class="mb-3">
+                        <h6>Can I cancel or reschedule a booking?</h6>
+                        <p class="text-muted">Yes, you can cancel or reschedule bookings from your "My Bookings" page.</p>
+                    </div>
+                    <div class="mb-3">
+                        <h6>How do I find shops near me?</h6>
+                        <p class="text-muted">Allow GPS access or search for a location name to see nearby shops on the map.</p>
+                    </div>
+                    <div class="mb-3">
+                        <h6>What payment methods are accepted?</h6>
+                        <p class="text-muted">Payment methods vary by shop. Common methods include cash, card, GCash, and PayMaya.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Contact Us</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Email:</strong> <a href="mailto:cleadauto548@gmail.com">cleadauto548@gmail.com</a></p>
+                    <p><strong>Phone:</strong> <a href="tel:09932747816">09932747816</a></p>
+                    <p class="text-muted">We're here to help! Contact us for any questions or support.</p>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <a href="{% url 'homepage' %}" class="btn btn-outline-primary">← Back to Home</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

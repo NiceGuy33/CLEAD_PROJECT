@@ -1,0 +1,413 @@
+{% extends 'autojobs/base.html' %}
+
+{% block title %}User Profile - AutoEdge{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-header {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        padding: 40px 0;
+        border-radius: 15px 15px 0 0;
+    }
+    
+    .avatar-container {
+        position: relative;
+        display: inline-block;
+    }
+    
+    .avatar {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        border: 5px solid white;
+        object-fit: cover;
+        background: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+    }
+    
+    .membership-badge {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        background: gold;
+        color: #000;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: bold;
+        border: 2px solid white;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        text-align: center;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        transition: transform 0.3s;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: bold;
+        color: var(--primary-color);
+    }
+    
+    .progress-ring {
+        width: 120px;
+        height: 120px;
+        position: relative;
+    }
+    
+    .progress-ring svg {
+        transform: rotate(-90deg);
+    }
+    
+    .progress-ring circle {
+        fill: none;
+        stroke-width: 8;
+    }
+    
+    .progress-ring .bg {
+        stroke: #e0e0e0;
+    }
+    
+    .progress-ring .progress {
+        stroke: var(--primary-color);
+        stroke-dasharray: 283;
+        stroke-linecap: round;
+        transition: stroke-dashoffset 0.5s;
+    }
+    
+    .activity-item {
+        border-left: 3px solid var(--primary-color);
+        padding-left: 15px;
+        margin-bottom: 20px;
+    }
+    
+    .membership-tier {
+        display: inline-block;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-weight: bold;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+    }
+    
+    .tier-bronze { background: #cd7f32; color: white; }
+    .tier-silver { background: #c0c0c0; color: #000; }
+    .tier-gold { background: #ffd700; color: #000; }
+    .tier-platinum { background: #e5e4e2; color: #000; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Profile Header -->
+    <div class="card shadow mb-4">
+        <div class="profile-header">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-md-3 text-center">
+                        <div class="avatar-container">
+                            {% if profile.avatar %}
+                                <img src="{{ profile.avatar.url }}" alt="Avatar" class="avatar">
+                            {% else %}
+                                <div class="avatar">{{ user.first_name.0|default:user.username.0|upper }}</div>
+                            {% endif %}
+                            <span class="membership-badge tier-{{ profile.membership_tier }}">
+                                {{ profile.get_membership_tier_display }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-md-9 text-white">
+                        <h2 class="mb-2">{{ profile.get_display_name }}</h2>
+                        <p class="mb-1"><strong>@{{ user.username }}</strong></p>
+                        <p class="mb-1">📧 {{ user.email }}</p>
+                        {% if profile.phone %}
+                        <p class="mb-1">📱 {{ profile.phone }}</p>
+                        {% endif %}
+                        <p class="mb-0">Member since {{ profile.member_since|date:"M Y" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card-body">
+            <!-- Profile Completion -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <h5>Profile Completion</h5>
+                    <div class="d-flex align-items-center">
+                        <div class="progress-ring me-3">
+                            <svg width="120" height="120">
+                                <circle class="bg" cx="60" cy="60" r="45"></circle>
+                                <circle class="progress" cx="60" cy="60" r="45" 
+                                    id="progress-circle">
+                                </circle>
+                            </svg>
+                            <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 1.5rem; font-weight: bold; color: var(--primary-color);">
+                                {{ completion_percentage }}%
+                            </div>
+                        </div>
+                        <div>
+                            <p class="mb-0">Complete your profile to unlock more features!</p>
+                            {% if completion_percentage < 100 %}
+                            <small class="text-muted">{{ 100|add:'-'|add:completion_percentage }}% remaining</small>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Membership Benefits -->
+                <div class="col-md-6">
+                    <h5>Membership Benefits</h5>
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <p class="mb-2"><strong>Discount:</strong> {{ membership_benefits.discount }}</p>
+                            <p class="mb-2"><strong>Points Multiplier:</strong> {{ membership_benefits.points_multiplier }}x</p>
+                            <p class="mb-0"><strong>Priority Support:</strong> 
+                                {% if membership_benefits.priority_support %}✅ Yes{% else %}❌ No{% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Statistics Cards -->
+            <div class="row mb-4">
+                <div class="col-md-3 mb-3">
+                    <div class="stat-card">
+                        <div class="stat-number">{{ bookings_count }}</div>
+                        <p class="mb-0 text-muted">Total Bookings</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="stat-card">
+                        <div class="stat-number">{{ completed_count }}</div>
+                        <p class="mb-0 text-muted">Completed</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="stat-card">
+                        <div class="stat-number">₱{{ total_spent|floatformat:0 }}</div>
+                        <p class="mb-0 text-muted">Total Spent</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="stat-card">
+                        <div class="stat-number">{{ profile.loyalty_points }}</div>
+                        <p class="mb-0 text-muted">Loyalty Points</p>
+                    </div>
+                </div>
+            </div>
+            
+            {% if favorite_shop %}
+            <div class="alert alert-info">
+                <strong>🏆 Favorite Shop:</strong> {{ favorite_shop.name }} 
+                <a href="{% url 'shop_detail' favorite_shop.id %}" class="btn btn-sm btn-outline-primary ms-2">View Shop</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Profile Form -->
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Edit Profile</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <h5 class="mb-3">Personal Information</h5>
+                        <div class="mb-3">
+                            <label class="form-label">Profile Picture</label>
+                            {% if profile.avatar %}
+                            <div class="mb-2">
+                                <img src="{{ profile.avatar.url }}" alt="Avatar" class="rounded" style="width: 100px; height: 100px; object-fit: cover;">
+                            </div>
+                            {% endif %}
+                            <input type="file" class="form-control" name="avatar" accept="image/*">
+                            <small class="text-muted">Upload a profile picture (JPG, PNG, max 5MB)</small>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">First Name</label>
+                                <input type="text" class="form-control" name="first_name" value="{{ user.first_name }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Last Name</label>
+                                <input type="text" class="form-control" name="last_name" value="{{ user.last_name }}">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" name="email" value="{{ user.email }}">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Phone</label>
+                            <input type="text" class="form-control" name="phone" value="{{ profile.phone }}" placeholder="+63 9XX XXX XXXX">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Bio</label>
+                            <textarea class="form-control" name="bio" rows="3" placeholder="Tell us about yourself...">{{ profile.bio }}</textarea>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Date of Birth</label>
+                                <input type="date" class="form-control" name="date_of_birth" value="{{ profile.date_of_birth|date:'Y-m-d' }}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Gender</label>
+                                <select class="form-select" name="gender">
+                                    <option value="">Select...</option>
+                                    <option value="male" {% if profile.gender == 'male' %}selected{% endif %}>Male</option>
+                                    <option value="female" {% if profile.gender == 'female' %}selected{% endif %}>Female</option>
+                                    <option value="other" {% if profile.gender == 'other' %}selected{% endif %}>Other</option>
+                                    <option value="prefer_not_to_say" {% if profile.gender == 'prefer_not_to_say' %}selected{% endif %}>Prefer not to say</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Preferred Contact</label>
+                                <select class="form-select" name="preferred_contact_method">
+                                    <option value="email" {% if profile.preferred_contact_method == 'email' %}selected{% endif %}>Email</option>
+                                    <option value="phone" {% if profile.preferred_contact_method == 'phone' %}selected{% endif %}>Phone</option>
+                                    <option value="sms" {% if profile.preferred_contact_method == 'sms' %}selected{% endif %}>SMS</option>
+                                    <option value="app" {% if profile.preferred_contact_method == 'app' %}selected{% endif %}>In-App</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <h5 class="mb-3 mt-4">Address Information</h5>
+                        <div class="mb-3">
+                            <label class="form-label">Address</label>
+                            <textarea class="form-control" name="address" rows="2">{{ profile.address }}</textarea>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label">City</label>
+                                <input type="text" class="form-control" name="city" value="{{ profile.city }}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">State/Province</label>
+                                <input type="text" class="form-control" name="state" value="{{ profile.state }}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">ZIP Code</label>
+                                <input type="text" class="form-control" name="zip_code" value="{{ profile.zip_code }}">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Country</label>
+                            <input type="text" class="form-control" name="country" value="{{ profile.country }}">
+                        </div>
+                        
+                        <h5 class="mb-3 mt-4">Vehicle Information</h5>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Vehicle Make</label>
+                                <input type="text" class="form-control" name="vehicle_make" value="{{ profile.vehicle_make }}" placeholder="e.g., Toyota">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Vehicle Model</label>
+                                <input type="text" class="form-control" name="vehicle_model" value="{{ profile.vehicle_model }}" placeholder="e.g., Vios">
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Vehicle Year</label>
+                                <input type="number" class="form-control" name="vehicle_year" value="{{ profile.vehicle_year }}" min="1900" max="2030">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Color</label>
+                                <input type="text" class="form-control" name="vehicle_color" value="{{ profile.vehicle_color }}" placeholder="e.g., White">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Plate Number</label>
+                                <input type="text" class="form-control" name="vehicle_plate_number" value="{{ profile.vehicle_plate_number }}">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">VIN (Vehicle Identification Number)</label>
+                            <input type="text" class="form-control" name="vehicle_vin" value="{{ profile.vehicle_vin }}" placeholder="Optional">
+                        </div>
+                        
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">💾 Save Changes</button>
+                            <a href="{% url 'change_password' %}" class="btn btn-outline-secondary">🔒 Change Password</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Activity Timeline -->
+        <div class="col-md-4">
+            <div class="card shadow mb-3">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">📊 Recent Activity</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_bookings %}
+                    <h6 class="text-muted mb-3">Recent Bookings</h6>
+                    {% for booking in recent_bookings %}
+                    <div class="activity-item">
+                        <strong>{{ booking.get_service_type_display }}</strong>
+                        <p class="mb-1 small">{{ booking.shop.name|default:"No shop" }}</p>
+                        <small class="text-muted">{{ booking.created_at|date:"M d, Y" }}</small>
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+                    
+                    {% if recent_reviews %}
+                    <h6 class="text-muted mb-3 mt-4">Recent Reviews</h6>
+                    {% for review in recent_reviews %}
+                    <div class="activity-item">
+                        <strong>{{ review.shop.name }}</strong>
+                        <p class="mb-1">⭐ {{ review.rating }}/5</p>
+                        <small class="text-muted">{{ review.created_at|date:"M d, Y" }}</small>
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+                    
+                    {% if not recent_bookings and not recent_reviews %}
+                    <p class="text-muted text-center">No recent activity</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="text-center mt-4">
+        <a href="{% url 'homepage' %}" class="btn btn-outline-primary">← Back to Home</a>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+// Update progress ring
+document.addEventListener('DOMContentLoaded', function() {
+    const percentage = {{ completion_percentage }};
+    const radius = 45;
+    const circumference = 2 * Math.PI * radius;
+    const offset = circumference - (percentage / 100) * circumference;
+    const progressCircle = document.getElementById('progress-circle');
+    if (progressCircle) {
+        progressCircle.style.strokeDasharray = circumference;
+        progressCircle.style.strokeDashoffset = offset;
+    }
+});
+</script>
+{% endblock %}
+{% endblock %}

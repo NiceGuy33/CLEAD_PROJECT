@@ -3,9 +3,13 @@ from math import radians, cos, sin, asin, sqrt
 from rest_framework import viewsets, permissions, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from rest_framework.exceptions import ValidationError as DRFValidationError
+from rest_framework.views import APIView
+from rest_framework.permissions import IsAuthenticated
 
+from django.contrib.auth.models import User
 from .models import Shop, Mechanic, Booking
-from .serializers import ShopSerializer, MechanicSerializer, BookingSerializer
+from .serializers import ShopSerializer, MechanicSerializer, BookingSerializer, MeSerializer, UserProfileSerializer
 
 
 def haversine_km(lat1, lon1, lat2, lon2):
@@ -55,6 +59,47 @@ class MechanicViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.AllowAny]
 
 
+class MeAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        # Ensure profile exists
+        from .models import UserProfile
+        profile, _ = UserProfile.objects.get_or_create(user=request.user)
+        # Build serializer
+        serializer = MeSerializer({
+            'username': request.user.username,
+            'email': request.user.email,
+            'profile': request.user.profile
+        }, context={'request': request})
+        # Construct manual response
+        return Response({
+            'username': request.user.username,
+            'email': request.user.email,
+            'profile': UserProfileSerializer(request.user.profile).data
+        })
+
+    def patch(self, request):
+        # Update allowed profile fields by applying incoming JSON to profile
+        profile_data = request.data.get('profile', {})
+        from .models import UserProfile
+        profile, _ = UserProfile.objects.get_or_create(user=request.user)
+        # Ensure profile exists
+        if not hasattr(request.user, 'profile'):
+            from .models import UserProfile
+            profile = UserProfile.objects.create(user=request.user)
+
+        for k, v in profile_data.items():
+            if hasattr(profile, k):
+                setattr(profile, k, v)
+        profile.save()
+        return Response({
+            'username': request.user.username,
+            'email': request.user.email,
+            'profile': UserProfileSerializer(profile).data
+        })
+
+
 class BookingViewSet(viewsets.ModelViewSet):
     serializer_class = BookingSerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -68,7 +113,30 @@ class BookingViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         # Save the booking owner as the authenticated user
-        serializer.save(user=self.request.user)
-from django.shortcuts import render
+        try:
+            serializer.save(user=self.request.user)
+        except Exception as e:
+            # Convert Django ValidationErrors to DRF ValidationError
+            if hasattr(e, 'message_dict') or hasattr(e, 'messages'):
+                raise DRFValidationError(detail=str(e))
+            raise DRFValidationError(detail=str(e))
 
-# Create your views here.
+    @action(detail=True, methods=['post'])
+    def accept(self, request, pk=None):
+        booking = self.get_object()
+        # Only staff can accept bookings
+        if not request.user.is_staff:
+            return Response({'detail': 'Permission denied.'}, status=status.HTTP_403_FORBIDDEN)
+        booking.status = 'accepted'
+        booking.save()
+        return Response({'detail': 'Booking accepted.', 'status': booking.status})
+
+    @action(detail=True, methods=['post'])
+    def reject(self, request, pk=None):
+        booking = self.get_object()
+        # Only staff can reject bookings
+        if not request.user.is_staff:
+            return Response({'detail': 'Permission denied.'}, status=status.HTTP_403_FORBIDDEN)
+        booking.status = 'cancelled'
+        booking.save()
+        return Response({'detail': 'Booking rejected/cancelled.', 'status': booking.status})

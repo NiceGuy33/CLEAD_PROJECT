@@ -1,0 +1,63 @@
+═══════════════════════════════════════════════════════════════
+  URGENT: ADD YOUR GOOGLE MAPS API KEY NOW
+═══════════════════════════════════════════════════════════════
+
+THE PROBLEM:
+Line 202 in settings.py has an EMPTY STRING: GOOGLE_MAPS_API_KEY = ''
+
+THE FIX (2 STEPS):
+═══════════════════════════════════════════════════════════════
+
+STEP 1: Open this file
+  CLEAD_PROJECT/autoedge_project/settings.py
+
+STEP 2: Find line 202 and change it
+
+  FROM (current - empty):
+  ─────────────────────────────────────────────────────────────
+  GOOGLE_MAPS_API_KEY = ''  # ← CHANGE THIS
+  ─────────────────────────────────────────────────────────────
+
+  TO (with your actual key):
+  ─────────────────────────────────────────────────────────────
+  GOOGLE_MAPS_API_KEY = 'AIzaSyB1234567890abcdefghijklmnopqrstuvwxyz'
+  ─────────────────────────────────────────────────────────────
+
+  ⚠️  Replace 'AIzaSyB1234567890abcdefghijklmnopqrstuvwxyz' 
+     with YOUR ACTUAL Google Maps API key!
+
+═══════════════════════════════════════════════════════════════
+HOW TO GET YOUR API KEY:
+═══════════════════════════════════════════════════════════════
+
+1. Go to: https://console.cloud.google.com/apis/credentials
+
+2. Click "Create Credentials" → "API Key"
+
+3. Copy the key (starts with "AIza...")
+
+4. Enable these APIs:
+   - Maps JavaScript API
+   - Places API
+   (Go to: https://console.cloud.google.com/apis/library)
+
+5. Enable billing (required, but $200/month free credit)
+
+═══════════════════════════════════════════════════════════════
+AFTER ADDING THE KEY:
+═══════════════════════════════════════════════════════════════
+
+1. SAVE the settings.py file
+
+2. RESTART Django server:
+   - Press Ctrl+C to stop
+   - Run: python manage.py runserver
+
+3. Check terminal - should see:
+   ✅ Google Maps API key loaded: AIzaSyB...xyz (length: 39)
+   ✅ API key format looks correct
+
+4. REFRESH your browser
+
+═══════════════════════════════════════════════════════════════
+

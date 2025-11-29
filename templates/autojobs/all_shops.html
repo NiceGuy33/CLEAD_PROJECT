@@ -1,0 +1,247 @@
+{% extends 'autojobs/base.html' %}
+
+{% block title %}📅 Book a Service - AutoEdge{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        padding: 30px 0;
+        margin-bottom: 30px;
+    }
+    
+    .search-bar-container {
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 0 15px;
+    }
+    
+    .search-bar {
+        background: white;
+        border-radius: 25px;
+        padding: 12px 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    
+    .search-bar input {
+        border: none;
+        outline: none;
+        flex: 1;
+        font-size: 1rem;
+    }
+    
+    .search-bar button {
+        background: var(--primary-color);
+        border: none;
+        color: white;
+        padding: 8px 15px;
+        border-radius: 20px;
+        cursor: pointer;
+    }
+    
+    .shops-list {
+        padding: 0 15px;
+        margin-bottom: 100px;
+    }
+    
+    .shop-card {
+        background: white;
+        border-radius: 20px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        transition: transform 0.2s;
+    }
+    
+    .shop-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    }
+    
+    .shop-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        margin-bottom: 15px;
+    }
+    
+    .shop-info h4 {
+        margin: 0 0 5px 0;
+        color: var(--dark-color);
+    }
+    
+    .shop-info .address {
+        color: #666;
+        font-size: 0.9rem;
+        margin-bottom: 10px;
+    }
+    
+    .shop-rating {
+        text-align: right;
+    }
+    
+    .shop-rating .rating {
+        color: #ffa500;
+        font-weight: 600;
+        font-size: 1.2rem;
+    }
+    
+    .shop-rating .reviews {
+        color: #666;
+        font-size: 0.85rem;
+    }
+    
+    .shop-details {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid #e0e0e0;
+    }
+    
+    .services-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    
+    .service-badge {
+        background: #f0f0f0;
+        padding: 5px 12px;
+        border-radius: 15px;
+        font-size: 0.85rem;
+        color: var(--dark-color);
+    }
+    
+    .distance-badge {
+        background: var(--primary-color);
+        color: white;
+        padding: 5px 12px;
+        border-radius: 15px;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+    
+    .book-btn {
+        background: var(--primary-color);
+        color: white;
+        border: none;
+        border-radius: 20px;
+        padding: 12px 25px;
+        text-decoration: none;
+        display: inline-block;
+        margin-top: 15px;
+        width: 100%;
+        text-align: center;
+        font-weight: 600;
+        transition: transform 0.2s;
+    }
+    
+    .book-btn:hover {
+        transform: translateY(-2px);
+        color: white;
+        box-shadow: 0 4px 15px rgba(255, 107, 53, 0.4);
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #666;
+    }
+    
+    .empty-state .icon {
+        font-size: 4rem;
+        margin-bottom: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="search-bar-container">
+        <h2 class="text-center mb-4">📅 Book a Service</h2>
+        <div class="search-bar">
+            <span>🔍</span>
+            <input type="text" id="location-search" placeholder="Enter your location or allow GPS access" 
+                   value="{% if user_lat %}Lat: {{ user_lat }}, Lng: {{ user_lng }}{% endif %}" />
+            <button onclick="getLocation()">📍 GPS</button>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="shops-list">
+        {% if shops %}
+            {% for shop in shops %}
+            <div class="shop-card">
+                <div class="shop-header">
+                    <div class="shop-info">
+                        <h4>{{ shop.name }}</h4>
+                        <div class="address">📍 {{ shop.address }}</div>
+                        {% if shop.phone %}
+                        <div class="text-muted small">📞 {{ shop.phone }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="shop-rating">
+                        <div class="rating">⭐ {{ shop.rating|default:"4.5" }}</div>
+                        <div class="reviews">({{ shop.reviews_count|default:"0" }} reviews)</div>
+                    </div>
+                </div>
+                
+                <div class="shop-details">
+                    <div class="services-badges">
+                        {% if shop.services %}
+                            {% for service in shop.services %}
+                            <span class="service-badge">{{ service|title }}</span>
+                            {% endfor %}
+                        {% else %}
+                            <span class="service-badge">General Repair</span>
+                            <span class="service-badge">Maintenance</span>
+                        {% endif %}
+                    </div>
+                    {% if shop.distance_km %}
+                    <div class="distance-badge">{{ shop.distance_km }} km away</div>
+                    {% endif %}
+                </div>
+                
+                <a href="{% url 'shop_detail' shop.id %}{% if user_lat %}?lat={{ user_lat }}&lng={{ user_lng }}{% endif %}" class="book-btn">
+                    🔵 Book Service Now
+                </a>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <div class="icon">🔧</div>
+                <h3>No Shops Available</h3>
+                <p>We're working on adding more repair shops to serve you better.</p>
+                <p class="small text-muted">Try enabling GPS to find nearby shops, or check back later.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function getLocation() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                const lat = position.coords.latitude;
+                const lng = position.coords.longitude;
+                window.location.href = `?lat=${lat}&lng=${lng}`;
+            },
+            function(error) {
+                alert('Unable to get your location. Please enter it manually.');
+            }
+        );
+    } else {
+        alert('Geolocation is not supported by your browser.');
+    }
+}
+</script>
+{% endblock %}
+

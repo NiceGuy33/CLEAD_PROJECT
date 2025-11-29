@@ -1,0 +1,49 @@
+{% extends 'autojobs/base.html' %}
+
+{% block title %}Favorite Shops - AutoEdge{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h2 class="mb-4">⭐ Favorite Shops</h2>
+
+    {% if shops %}
+        <div class="row">
+            {% for shop_item in shops %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ shop_item.shop.name }}</h5>
+                        <p class="card-text text-muted small">{{ shop_item.shop.address }}</p>
+                        <div class="mb-2">
+                            <span class="badge bg-warning text-dark">⭐ {{ shop_item.shop.rating|default:"0.0" }}</span>
+                            <span class="badge bg-info">{{ shop_item.shop.reviews_count }} reviews</span>
+                            {% if shop_item.distance_km %}
+                            <span class="badge bg-secondary">{{ shop_item.distance_km }} km away</span>
+                            {% endif %}
+                        </div>
+                        {% if shop_item.shop.phone %}
+                        <p class="small text-muted mb-2">📞 {{ shop_item.shop.phone }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="card-footer bg-white">
+                        <a href="{% url 'shop_detail' shop_item.shop.id %}" class="btn btn-sm btn-primary">View Details</a>
+                        <a href="{% url 'toggle_favorite' shop_item.shop.id %}" class="btn btn-sm btn-outline-danger">Remove</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info text-center py-5">
+            <h5>No favorite shops yet</h5>
+            <p class="mb-0">Start exploring and add shops to your favorites!</p>
+            <a href="{% url 'all_shops' %}" class="btn btn-primary mt-3">Browse Shops</a>
+        </div>
+    {% endif %}
+
+    <div class="text-center mt-4">
+        <a href="{% url 'homepage' %}" class="btn btn-outline-primary">← Back to Home</a>
+    </div>
+</div>
+{% endblock %}
+

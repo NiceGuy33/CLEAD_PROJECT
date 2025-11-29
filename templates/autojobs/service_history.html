@@ -1,0 +1,99 @@
+{% extends 'autojobs/base.html' %}
+
+{% block title %}Service History - AutoEdge{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">📋 Service History & Receipt</h3>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h5>{{ booking.shop.name }}</h5>
+                        <p class="text-muted">{{ booking.shop.address }}</p>
+                        <p class="text-muted">📞 {{ booking.shop.phone }}</p>
+                    </div>
+
+                    <div class="mb-4">
+                        <h6>Service Details</h6>
+                        <p><strong>Service Type:</strong> {{ booking.get_service_type_display }}</p>
+                        <p><strong>Date:</strong> {{ booking.datetime|date:"F d, Y" }}</p>
+                        <p><strong>Time:</strong> {{ booking.datetime|time:"g:i A" }}</p>
+                        {% if booking.completed_at %}
+                        <p><strong>Completed:</strong> {{ booking.completed_at|date:"F d, Y g:i A" }}</p>
+                        {% endif %}
+                        <p><strong>Status:</strong> 
+                            <span class="badge bg-{% if booking.status == 'completed' %}success{% elif booking.status == 'cancelled' %}danger{% else %}warning{% endif %}">
+                                {{ booking.get_status_display|default:booking.status }}
+                            </span>
+                        </p>
+                    </div>
+
+                    {% if booking.service_description or booking.parts_replaced %}
+                    <div class="mb-4">
+                        <h6>Work Performed</h6>
+                        {% if booking.service_description %}
+                        <p><strong>Service Description:</strong></p>
+                        <p>{{ booking.service_description }}</p>
+                        {% endif %}
+                        {% if booking.parts_replaced %}
+                        <p><strong>Parts Replaced:</strong></p>
+                        <p>{{ booking.parts_replaced }}</p>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    {% if booking.total_cost or booking.labor_cost or booking.parts_cost %}
+                    <div class="mb-4">
+                        <h6>Cost Breakdown</h6>
+                        <table class="table">
+                            {% if booking.labor_cost %}
+                            <tr>
+                                <td>Labor Cost:</td>
+                                <td class="text-end">₱{{ booking.labor_cost|floatformat:2 }}</td>
+                            </tr>
+                            {% endif %}
+                            {% if booking.parts_cost %}
+                            <tr>
+                                <td>Parts Cost:</td>
+                                <td class="text-end">₱{{ booking.parts_cost|floatformat:2 }}</td>
+                            </tr>
+                            {% endif %}
+                            {% if booking.total_cost or booking.labor_cost or booking.parts_cost %}
+                            <tr class="table-primary">
+                                <td><strong>Total Cost:</strong></td>
+                                <td class="text-end"><strong>₱{{ booking.total_cost_calculated|floatformat:2 }}</strong></td>
+                            </tr>
+                            {% endif %}
+                        </table>
+                    </div>
+                    {% endif %}
+
+                    {% if booking.receipt_number %}
+                    <div class="mb-4">
+                        <p><strong>Receipt Number:</strong> {{ booking.receipt_number }}</p>
+                    </div>
+                    {% endif %}
+
+                    <div class="d-grid gap-2 mt-4">
+                        <button onclick="window.print()" class="btn btn-primary">🖨️ Print Receipt</button>
+                        <a href="{% url 'my_bookings' %}" class="btn btn-outline-secondary">Back to Bookings</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    .navbar, .footer, .btn, .footer-tabs {
+        display: none !important;
+    }
+}
+</style>
+{% endblock %}
+

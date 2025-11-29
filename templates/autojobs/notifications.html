@@ -1,0 +1,301 @@
+{% extends 'autojobs/base.html' %}
+{% load autojobs_tags %}
+
+{% block title %}Notifications - AutoEdge{% endblock %}
+
+{% block extra_css %}
+<style>
+    .notification-item {
+        border-left: 4px solid;
+        transition: all 0.3s;
+        margin-bottom: 10px;
+    }
+    
+    .notification-item:hover {
+        transform: translateX(5px);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .notification-item.unread {
+        background: #f8f9fa;
+        font-weight: 500;
+    }
+    
+    .notification-item.read {
+        opacity: 0.7;
+    }
+    
+    .notification-icon {
+        font-size: 2rem;
+        width: 60px;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: rgba(0,0,0,0.05);
+    }
+    
+    .notification-priority-urgent { border-left-color: #dc3545; }
+    .notification-priority-high { border-left-color: #ffc107; }
+    .notification-priority-normal { border-left-color: #0d6efd; }
+    .notification-priority-low { border-left-color: #6c757d; }
+    
+    .filter-badge {
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .filter-badge.active {
+        background: var(--primary-color) !important;
+        color: white !important;
+    }
+    
+    .notification-group {
+        margin-bottom: 30px;
+    }
+    
+    .group-header {
+        font-weight: bold;
+        color: var(--secondary-color);
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #e0e0e0;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+    }
+    
+    .empty-state-icon {
+        font-size: 5rem;
+        opacity: 0.3;
+        margin-bottom: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-3">
+            <!-- Filters Sidebar -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">🔍 Filters</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Read Status Filter -->
+                    <h6 class="mb-3">Status</h6>
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        <a href="?read=" class="badge filter-badge bg-secondary {% if not current_filter.read %}active{% endif %}">
+                            All ({{ total_count }})
+                        </a>
+                        <a href="?read=unread" class="badge filter-badge bg-warning {% if current_filter.read == 'unread' %}active{% endif %}">
+                            Unread ({{ unread_count }})
+                        </a>
+                        <a href="?read=read" class="badge filter-badge bg-success {% if current_filter.read == 'read' %}active{% endif %}">
+                            Read
+                        </a>
+                    </div>
+                    
+                    <!-- Priority Filter -->
+                    <h6 class="mb-3">Priority</h6>
+                    <div class="d-flex flex-column gap-2 mb-4">
+                        <a href="?priority=" class="badge filter-badge bg-secondary {% if not current_filter.priority %}active{% endif %}">
+                            All Priorities
+                        </a>
+                        <a href="?priority=urgent" class="badge filter-badge bg-danger {% if current_filter.priority == 'urgent' %}active{% endif %}">
+                            🔴 Urgent
+                        </a>
+                        <a href="?priority=high" class="badge filter-badge bg-warning {% if current_filter.priority == 'high' %}active{% endif %}">
+                            🟡 High
+                        </a>
+                        <a href="?priority=normal" class="badge filter-badge bg-info {% if current_filter.priority == 'normal' %}active{% endif %}">
+                            🔵 Normal
+                        </a>
+                        <a href="?priority=low" class="badge filter-badge bg-secondary {% if current_filter.priority == 'low' %}active{% endif %}">
+                            ⚪ Low
+                        </a>
+                    </div>
+                    
+                    <!-- Type Filter -->
+                    <h6 class="mb-3">Type</h6>
+                    <div class="d-flex flex-column gap-2">
+                        <a href="?type=" class="badge filter-badge bg-secondary {% if not current_filter.type %}active{% endif %}">
+                            All Types
+                        </a>
+                        {% for notif_type, display_name in notification_types %}
+                        {% with count=type_counts|get_item:notif_type %}
+                        {% if count %}
+                        <a href="?type={{ notif_type }}" class="badge filter-badge bg-light text-dark {% if current_filter.type == notif_type %}active{% endif %}">
+                            {{ display_name }} ({{ count }})
+                        </a>
+                        {% endif %}
+                        {% endwith %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="card shadow">
+                <div class="card-body">
+                    <h6 class="mb-3">Quick Actions</h6>
+                    {% if unread_count > 0 %}
+                    <form method="post" action="{% url 'mark_all_notifications_read' %}" class="mb-2">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-primary w-100">
+                            ✅ Mark All as Read
+                        </button>
+                    </form>
+                    {% endif %}
+                    <a href="{% url 'notifications' %}" class="btn btn-sm btn-outline-secondary w-100">
+                        🔄 Clear Filters
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-9">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="mb-0">🔔 Notifications</h2>
+                    {% if unread_count > 0 %}
+                    <p class="text-muted mb-0">
+                        <span class="badge bg-danger">{{ unread_count }}</span> unread notification{{ unread_count|pluralize }}
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Notifications List -->
+            {% if grouped_notifications %}
+                {% for group_name, group_notifications in grouped_notifications.items %}
+                <div class="notification-group">
+                    <div class="group-header">
+                        <h5>{{ group_name }}</h5>
+                    </div>
+                    
+                    {% for notification in group_notifications %}
+                    <div class="card notification-item {% if notification.is_read %}read{% else %}unread{% endif %} notification-priority-{{ notification.priority }}">
+                        <div class="card-body">
+                            <div class="d-flex align-items-start">
+                                <div class="notification-icon me-3">
+                                    {{ notification.get_icon }}
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div>
+                                            <h6 class="mb-1">
+                                                {{ notification.title }}
+                                                {% if not notification.is_read %}
+                                                <span class="badge bg-danger">New</span>
+                                                {% endif %}
+                                                {% if notification.priority == 'urgent' %}
+                                                <span class="badge bg-danger">Urgent</span>
+                                                {% elif notification.priority == 'high' %}
+                                                <span class="badge bg-warning">High</span>
+                                                {% endif %}
+                                            </h6>
+                                            <p class="mb-2">{{ notification.message }}</p>
+                                            <small class="text-muted">
+                                                <i class="bi bi-clock"></i> {{ notification.get_time_ago }}
+                                                {% if notification.shop %}
+                                                • <a href="{% url 'shop_detail' notification.shop.id %}">{{ notification.shop.name }}</a>
+                                                {% endif %}
+                                            </small>
+                                        </div>
+                                        <div class="ms-3">
+                                            {% if not notification.is_read %}
+                                            <form method="post" action="{% url 'mark_notification_read' notification.id %}" class="d-inline">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-sm btn-outline-primary">
+                                                    Mark Read
+                                                </button>
+                                            </form>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    {% if notification.action_url %}
+                                    <div class="mt-2">
+                                        <a href="{{ notification.action_url }}" class="btn btn-sm btn-{{ notification.get_color_class }}">
+                                            {% if notification.action_text %}
+                                                {{ notification.action_text }}
+                                            {% else %}
+                                                View Details
+                                            {% endif %}
+                                        </a>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+            {% elif notifications %}
+                <!-- Fallback: Show ungrouped if grouping failed -->
+                {% for notification in notifications %}
+                <div class="card notification-item {% if notification.is_read %}read{% else %}unread{% endif %} notification-priority-{{ notification.priority }}">
+                    <div class="card-body">
+                        <div class="d-flex align-items-start">
+                            <div class="notification-icon me-3">
+                                {{ notification.get_icon }}
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div>
+                                        <h6 class="mb-1">
+                                            {{ notification.title }}
+                                            {% if not notification.is_read %}
+                                            <span class="badge bg-danger">New</span>
+                                            {% endif %}
+                                        </h6>
+                                        <p class="mb-2">{{ notification.message }}</p>
+                                        <small class="text-muted">{{ notification.get_time_ago }}</small>
+                                    </div>
+                                    <div class="ms-3">
+                                        {% if not notification.is_read %}
+                                        <form method="post" action="{% url 'mark_notification_read' notification.id %}" class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">Mark Read</button>
+                                        </form>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <!-- Empty State -->
+                <div class="card shadow">
+                    <div class="card-body empty-state">
+                        <div class="empty-state-icon">🔔</div>
+                        <h4>No Notifications</h4>
+                        <p class="text-muted">You're all caught up! No notifications to display.</p>
+                        <a href="{% url 'homepage' %}" class="btn btn-primary">Go to Homepage</a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="text-center mt-4">
+        <a href="{% url 'homepage' %}" class="btn btn-outline-primary">← Back to Home</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-refresh unread count in navbar (if implemented)
+// You can add real-time updates here if needed
+</script>
+{% endblock %}

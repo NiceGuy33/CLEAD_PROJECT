@@ -1,0 +1,506 @@
+{% extends 'autojobs/base.html' %}
+
+{% block title %}🧰 Find Mechanics - AutoEdge{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        padding: 40px 0;
+        margin-bottom: 30px;
+    }
+    
+    .search-bar-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 0 15px;
+    }
+    
+    .search-bar {
+        background: white;
+        border-radius: 25px;
+        padding: 15px 25px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+    
+    .search-bar input {
+        border: none;
+        outline: none;
+        flex: 1;
+        font-size: 1.1rem;
+    }
+    
+    .search-bar button {
+        background: var(--primary-color);
+        border: none;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 20px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+    
+    .filters-sidebar {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+        position: sticky;
+        top: 20px;
+    }
+    
+    .filter-section {
+        margin-bottom: 25px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .filter-section:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+    }
+    
+    .filter-section h6 {
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: var(--dark-color);
+    }
+    
+    .mechanic-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        transition: all 0.3s;
+        border-left: 4px solid var(--primary-color);
+    }
+    
+    .mechanic-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 25px rgba(0,0,0,0.15);
+    }
+    
+    .mechanic-header {
+        display: flex;
+        align-items: flex-start;
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+    
+    .mechanic-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        color: white;
+        flex-shrink: 0;
+        overflow: hidden;
+    }
+    
+    .mechanic-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .mechanic-info {
+        flex: 1;
+    }
+    
+    .mechanic-name-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 8px;
+    }
+    
+    .mechanic-info h4 {
+        margin: 0;
+        color: var(--dark-color);
+        font-size: 1.3rem;
+    }
+    
+    .verified-badge {
+        background: #28a745;
+        color: white;
+        padding: 3px 8px;
+        border-radius: 10px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    
+    .availability-badge {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 15px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+    
+    .badge-available { background: #d4edda; color: #155724; }
+    .badge-unavailable { background: #f8d7da; color: #721c24; }
+    
+    .shop-name {
+        color: #666;
+        font-size: 0.95rem;
+        margin-bottom: 5px;
+    }
+    
+    .specialties {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 15px 0;
+    }
+    
+    .specialty-tag {
+        background: #e3f2fd;
+        color: #1976d2;
+        padding: 5px 12px;
+        border-radius: 15px;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+    
+    .stats-row {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin: 15px 0;
+    }
+    
+    .stat-item {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        color: #666;
+        font-size: 0.9rem;
+    }
+    
+    .rating-stars {
+        color: #ffa500;
+        font-size: 1.1rem;
+    }
+    
+    .distance-badge {
+        background: var(--primary-color);
+        color: white;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+        flex-wrap: wrap;
+    }
+    
+    .btn-view {
+        background: var(--primary-color);
+        color: white;
+        border: none;
+        border-radius: 20px;
+        padding: 10px 20px;
+        text-decoration: none;
+        display: inline-block;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+    
+    .btn-view:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        color: white;
+    }
+    
+    .results-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding: 15px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .empty-state .icon {
+        font-size: 5rem;
+        margin-bottom: 20px;
+        opacity: 0.5;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="search-bar-container">
+        <h2 class="text-center mb-4">🧰 Find Expert Mechanics</h2>
+        <form method="get" class="search-bar">
+            <span>🔍</span>
+            <input type="text" name="search" placeholder="Search by name, certification, or shop..." 
+                   value="{{ search_query }}" />
+            <button type="submit">Search</button>
+            <button type="button" onclick="getLocation()">📍 Use GPS</button>
+        </form>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row">
+        <!-- Filters Sidebar -->
+        <div class="col-md-3">
+            <div class="filters-sidebar">
+                <h5 class="mb-4">🔍 Filters</h5>
+                
+                <form method="get" id="filter-form">
+                    <!-- Preserve search query -->
+                    {% if search_query %}
+                    <input type="hidden" name="search" value="{{ search_query }}">
+                    {% endif %}
+                    {% if user_lat %}
+                    <input type="hidden" name="lat" value="{{ user_lat }}">
+                    {% endif %}
+                    {% if user_lng %}
+                    <input type="hidden" name="lng" value="{{ user_lng }}">
+                    {% endif %}
+                    
+                    <!-- Availability Filter -->
+                    <div class="filter-section">
+                        <h6>Availability</h6>
+                        <select name="availability" class="form-select form-select-sm" onchange="this.form.submit()">
+                            <option value="">All</option>
+                            <option value="available" {% if availability_filter == 'available' %}selected{% endif %}>Available</option>
+                            <option value="unavailable" {% if availability_filter == 'unavailable' %}selected{% endif %}>Unavailable</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Rating Filter -->
+                    <div class="filter-section">
+                        <h6>Minimum Rating</h6>
+                        <select name="min_rating" class="form-select form-select-sm" onchange="this.form.submit()">
+                            <option value="">Any Rating</option>
+                            <option value="4.5" {% if min_rating == '4.5' %}selected{% endif %}>4.5+ ⭐</option>
+                            <option value="4.0" {% if min_rating == '4.0' %}selected{% endif %}>4.0+ ⭐</option>
+                            <option value="3.5" {% if min_rating == '3.5' %}selected{% endif %}>3.5+ ⭐</option>
+                            <option value="3.0" {% if min_rating == '3.0' %}selected{% endif %}>3.0+ ⭐</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Distance Filter -->
+                    {% if user_lat and user_lng %}
+                    <div class="filter-section">
+                        <h6>Max Distance</h6>
+                        <select name="max_distance" class="form-select form-select-sm" onchange="this.form.submit()">
+                            <option value="">Any Distance</option>
+                            <option value="5" {% if max_distance == '5' %}selected{% endif %}>Within 5 km</option>
+                            <option value="10" {% if max_distance == '10' %}selected{% endif %}>Within 10 km</option>
+                            <option value="20" {% if max_distance == '20' %}selected{% endif %}>Within 20 km</option>
+                            <option value="50" {% if max_distance == '50' %}selected{% endif %}>Within 50 km</option>
+                        </select>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Specialty Filter -->
+                    {% if all_specialties %}
+                    <div class="filter-section">
+                        <h6>Specialty</h6>
+                        <select name="specialty" class="form-select form-select-sm" onchange="this.form.submit()">
+                            <option value="">All Specialties</option>
+                            {% for specialty in all_specialties %}
+                            <option value="{{ specialty }}" {% if specialty_filter == specialty %}selected{% endif %}>{{ specialty }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Verified Only -->
+                    <div class="filter-section">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="verified" id="verified-check" 
+                                   {% if verified_only %}checked{% endif %} onchange="this.form.submit()">
+                            <label class="form-check-label" for="verified-check">
+                                ✅ Verified Only
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Sort By -->
+                    <div class="filter-section">
+                        <h6>Sort By</h6>
+                        <select name="sort" class="form-select form-select-sm" onchange="this.form.submit()">
+                            {% if user_lat and user_lng %}
+                            <option value="distance" {% if sort_by == 'distance' %}selected{% endif %}>Distance (Nearest)</option>
+                            {% endif %}
+                            <option value="rating" {% if sort_by == 'rating' %}selected{% endif %}>Highest Rating</option>
+                            <option value="reviews" {% if sort_by == 'reviews' %}selected{% endif %}>Most Reviews</option>
+                            <option value="experience" {% if sort_by == 'experience' %}selected{% endif %}>Most Experience</option>
+                            <option value="name" {% if sort_by == 'name' %}selected{% endif %}>Name (A-Z)</option>
+                        </select>
+                    </div>
+                    
+                    <a href="{% url 'find_mechanics' %}" class="btn btn-outline-secondary btn-sm w-100">
+                        🔄 Clear Filters
+                    </a>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Mechanics List -->
+        <div class="col-md-9">
+            <div class="results-header">
+                <div>
+                    <h5 class="mb-0">Found {{ total_count }} Mechanic{{ total_count|pluralize }}</h5>
+                    {% if search_query or min_rating or specialty_filter %}
+                    <small class="text-muted">Filtered results</small>
+                    {% endif %}
+                </div>
+            </div>
+            
+            {% if mechanics %}
+                {% for mechanic in mechanics %}
+                <div class="mechanic-card">
+                    <div class="mechanic-header">
+                        <div class="mechanic-avatar">
+                            {% if mechanic.avatar %}
+                                <img src="{{ mechanic.avatar.url }}" alt="{{ mechanic.name }}">
+                            {% else %}
+                                👨‍🔧
+                            {% endif %}
+                        </div>
+                        <div class="mechanic-info">
+                            <div class="mechanic-name-row">
+                                <h4>{{ mechanic.name }}</h4>
+                                {% if mechanic.verified %}
+                                <span class="verified-badge">✓ Verified</span>
+                                {% endif %}
+                                {% with status=mechanic.get_availability_status %}
+                                <span class="availability-badge badge-{{ status.color }}">
+                                    {{ status.icon }} {{ status.text }}
+                                </span>
+                                {% endwith %}
+                            </div>
+                            
+                            {% if mechanic.shop %}
+                            <div class="shop-name">📍 {{ mechanic.shop.name }}</div>
+                            <div class="text-muted small">{{ mechanic.shop.address|truncatewords:10 }}</div>
+                            {% endif %}
+                            
+                            {% if mechanic.certification %}
+                            <div class="text-muted small mt-2">🏆 {{ mechanic.certification }}</div>
+                            {% endif %}
+                            
+                            {% if mechanic.specialties %}
+                            <div class="specialties">
+                                {% for specialty in mechanic.specialties %}
+                                <span class="specialty-tag">{{ specialty }}</span>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            
+                            <div class="stats-row">
+                                <div class="stat-item">
+                                    <span class="rating-stars">
+                                        {% for i in "12345"|make_list %}
+                                            {% if forloop.counter <= mechanic.rating %}⭐{% else %}☆{% endif %}
+                                        {% endfor %}
+                                    </span>
+                                    <strong>{{ mechanic.rating|floatformat:1 }}</strong>
+                                    <span class="text-muted">({{ mechanic.reviews_count }} review{{ mechanic.reviews_count|pluralize }})</span>
+                                </div>
+                                
+                                {% if mechanic.years_experience %}
+                                <div class="stat-item">
+                                    <span>💼</span>
+                                    <span>{{ mechanic.years_experience }} year{{ mechanic.years_experience|pluralize }} experience</span>
+                                </div>
+                                {% endif %}
+                                
+                                {% if mechanic.distance_km %}
+                                <div class="distance-badge">{{ mechanic.distance_km }} km away</div>
+                                {% endif %}
+                                
+                                {% if mechanic.hourly_rate %}
+                                <div class="stat-item">
+                                    <span>💰</span>
+                                    <span>₱{{ mechanic.hourly_rate|floatformat:0 }}/hr</span>
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            {% if mechanic.bio %}
+                            <p class="text-muted small mt-2 mb-0">{{ mechanic.bio|truncatewords:20 }}</p>
+                            {% endif %}
+                            
+                            <div class="action-buttons">
+                                {% if mechanic.shop %}
+                                <a href="{% url 'shop_detail' mechanic.shop.id %}{% if user_lat %}?lat={{ user_lat }}&lng={{ user_lng }}{% endif %}" 
+                                   class="btn-view">
+                                    View Shop & Book
+                                </a>
+                                {% endif %}
+                                {% if mechanic.phone %}
+                                <a href="tel:{{ mechanic.phone }}" class="btn btn-outline-primary btn-sm">
+                                    📞 Call
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <div class="icon">🔧</div>
+                    <h3>No Mechanics Found</h3>
+                    <p>Try adjusting your filters or search criteria.</p>
+                    <a href="{% url 'find_mechanics' %}" class="btn btn-primary mt-3">Clear All Filters</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function getLocation() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                const lat = position.coords.latitude;
+                const lng = position.coords.longitude;
+                const url = new URL(window.location.href);
+                url.searchParams.set('lat', lat);
+                url.searchParams.set('lng', lng);
+                window.location.href = url.toString();
+            },
+            function(error) {
+                alert('Unable to get your location. Please enter it manually.');
+            }
+        );
+    } else {
+        alert('Geolocation is not supported by your browser.');
+    }
+}
+</script>
+{% endblock %}

@@ -12,9 +12,14 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 import os
 from pathlib import Path
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Load environment variables from .env file (look in project root)
+env_path = BASE_DIR / '.env'
+load_dotenv(dotenv_path=env_path)
 
 
 # Quick-start development settings - unsuitable for production
@@ -123,11 +128,6 @@ USE_I18N = True
 USE_TZ = True
 
 
-# Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/5.2/howto/static-files/
-
-STATIC_URL = 'static/'
-
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
@@ -141,6 +141,18 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.AllowAny',
     ),
+}
+
+# Simple JWT Configuration
+from datetime import timedelta
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(hours=1),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
+    'ROTATE_REFRESH_TOKENS': True,
+    'BLACKLIST_AFTER_ROTATION': True,
+    'ALGORITHM': 'HS256',
+    'SIGNING_KEY': SECRET_KEY,
+    'AUTH_HEADER_TYPES': ('Bearer',),
 }
 
 # CORS — in development allow all origins, in production set DJANGO_ALLOWED_HOSTS and/or CORS_ALLOWED_ORIGINS
@@ -172,6 +184,63 @@ LOGGING = {
     },
 }
 
-# Static files (disable whitenoise if needed; use cloud storage in production)
+# Static files (CSS, JavaScript, Images)
+# https://docs.djangoproject.com/en/5.2/howto/static-files/
 STATIC_URL = 'static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'static')
+
+# Media files (User uploads)
+MEDIA_URL = '/media/'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+
+# ============================================================================
+# GOOGLE MAPS API KEY - REQUIRED FOR MAPS TO WORK
+# ============================================================================
+# 
+# ⚠️ YOU MUST ADD YOUR API KEY BELOW OR MAPS WILL NOT WORK! ⚠️
+#
+# STEP 1: Get your API key from: https://console.cloud.google.com/apis/credentials
+# STEP 2: Enable these APIs: Maps JavaScript API, Places API
+# STEP 3: Replace 'YOUR_API_KEY_HERE' below with your actual key
+#
+# ============================================================================
+
+# Try to read from environment variable first (.env file)
+GOOGLE_MAPS_API_KEY = os.environ.get('GOOGLE_MAPS_API_KEY', '')
+
+# If not in environment, use the key below
+# ⚠️⚠️⚠️ REPLACE 'YOUR_API_KEY_HERE' WITH YOUR ACTUAL GOOGLE MAPS API KEY ⚠️⚠️⚠️
+if not GOOGLE_MAPS_API_KEY:
+    GOOGLE_MAPS_API_KEY = 'YOUR_API_KEY_HERE'  # ⬅️⬅️⬅️ CHANGE THIS: Put your key here ⬅️⬅️⬅️
+
+# Debug: Print API key status
+if not GOOGLE_MAPS_API_KEY or GOOGLE_MAPS_API_KEY.strip() == '' or GOOGLE_MAPS_API_KEY == 'YOUR_API_KEY_HERE':
+    print("\n" + "=" * 80)
+    print("🚨 CRITICAL ERROR: GOOGLE_MAPS_API_KEY is NOT configured!")
+    print("=" * 80)
+    print()
+    print("THE MAP WILL NOT WORK UNTIL YOU ADD YOUR API KEY!")
+    print()
+    print("TO FIX THIS:")
+    print("1. Open: CLEAD_PROJECT/autoedge_project/settings.py")
+    print("2. Find the line that says: GOOGLE_MAPS_API_KEY = 'YOUR_API_KEY_HERE'")
+    print("3. Replace 'YOUR_API_KEY_HERE' with your actual Google Maps API key")
+    print("4. Get your key from: https://console.cloud.google.com/apis/credentials")
+    print("5. Enable these APIs in Google Cloud Console:")
+    print("   - Maps JavaScript API")
+    print("   - Places API")
+    print("6. Restart this server after adding the key")
+    print()
+    print("=" * 80)
+    print()
+else:
+    # Mask key for security (show first 10 and last 4 chars)
+    masked = GOOGLE_MAPS_API_KEY[:10] + '...' + GOOGLE_MAPS_API_KEY[-4:] if len(GOOGLE_MAPS_API_KEY) > 14 else '***'
+    print(f"✅ Google Maps API key loaded: {masked} (length: {len(GOOGLE_MAPS_API_KEY)})")
+    
+    # Validate key format
+    if not GOOGLE_MAPS_API_KEY.startswith('AIza'):
+        print("⚠️  WARNING: API key format looks incorrect (should start with 'AIza')")
+        print("   Please verify your API key is correct")
+    else:
+        print("✅ API key format looks correct")
