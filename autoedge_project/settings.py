@@ -214,7 +214,7 @@ if not GOOGLE_MAPS_API_KEY:
     GOOGLE_MAPS_API_KEY = 'YOUR_API_KEY_HERE'  # ⬅️⬅️⬅️ CHANGE THIS: Put your key here ⬅️⬅️⬅️
 
 # Debug: Print API key status
-if not GOOGLE_MAPS_API_KEY or GOOGLE_MAPS_API_KEY.strip() == '' or GOOGLE_MAPS_API_KEY == 'YOUR_API_KEY_HERE':
+if os.environ.get('MAPS_PROVIDER', 'leaflet').lower() == 'google' and (not GOOGLE_MAPS_API_KEY or GOOGLE_MAPS_API_KEY.strip() == '' or GOOGLE_MAPS_API_KEY == 'YOUR_API_KEY_HERE'):
     print("\n" + "=" * 80)
     print("🚨 CRITICAL ERROR: GOOGLE_MAPS_API_KEY is NOT configured!")
     print("=" * 80)
@@ -233,7 +233,7 @@ if not GOOGLE_MAPS_API_KEY or GOOGLE_MAPS_API_KEY.strip() == '' or GOOGLE_MAPS_A
     print()
     print("=" * 80)
     print()
-else:
+elif os.environ.get('MAPS_PROVIDER', 'leaflet').lower() == 'google':
     # Mask key for security (show first 10 and last 4 chars)
     masked = GOOGLE_MAPS_API_KEY[:10] + '...' + GOOGLE_MAPS_API_KEY[-4:] if len(GOOGLE_MAPS_API_KEY) > 14 else '***'
     print(f"✅ Google Maps API key loaded: {masked} (length: {len(GOOGLE_MAPS_API_KEY)})")

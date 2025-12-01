@@ -7,6 +7,7 @@ from django.views.decorators.http import require_http_methods
 from django.db.models import Avg, Q
 from .models import Shop, Booking, Mechanic, UserProfile, Review, Notification, FavoriteShop, Payment
 from math import radians, cos, sin, asin, sqrt
+from django.http import HttpResponseForbidden, Http404
 
 
 def haversine_km(lat1, lon1, lat2, lon2):
@@ -41,8 +42,7 @@ def homepage(request):
     
     context = {
         'shops': shops, 
-        'user': request.user,
-        'google_maps_api_key': getattr(settings, 'GOOGLE_MAPS_API_KEY', '')
+        'user': request.user
     }
     return render(request, 'autojobs/homepage.html', context)
 
@@ -339,7 +339,7 @@ def all_shops(request):
     
     # Apply service filter
     if service_filter:
-        shops = shops.filter(services__contains=[service_filter])
+        shops = shops.filter(services__icontains=service_filter)
     
     # Apply rating filter
     if min_rating:
@@ -405,6 +405,9 @@ def all_shops(request):
 def help_support(request):
     """Help and support page."""
     return render(request, 'autojobs/help_support.html')
+
+
+#
 
 
 @login_required(login_url='login')
@@ -719,15 +722,20 @@ def notifications(request):
 
 @login_required(login_url='login')
 def mark_notification_read(request, notification_id):
-    """Mark a notification as read."""
+    """Mark a notification as read or delete it when requested."""
     try:
         notification = Notification.objects.get(id=notification_id, user=request.user)
+        # Handle delete action via POST flag to avoid needing a separate route
+        if request.method == 'POST' and request.POST.get('delete'):
+            notification.delete()
+            messages.success(request, 'Notification deleted.')
+            return redirect('notifications')
+
+        # Default: mark as read
         notification.mark_as_read()
-        
         # If there's an action URL, redirect there
         if notification.action_url and request.GET.get('redirect') == 'true':
             return redirect(notification.action_url)
-        
         messages.success(request, 'Notification marked as read.')
         return redirect('notifications')
     except Notification.DoesNotExist:
@@ -744,6 +752,21 @@ def mark_all_notifications_read(request):
         read_at=timezone.now()
     )
     messages.success(request, 'All notifications marked as read.')
+    return redirect('notifications')
+
+
+@login_required(login_url='login')
+@require_http_methods(['POST'])
+def delete_notification(request, notification_id):
+    """Permanently delete a notification owned by the current user."""
+    try:
+        notification = Notification.objects.get(id=notification_id)
+        if notification.user_id != request.user.id:
+            return HttpResponseForbidden('Not allowed')
+        notification.delete()
+        messages.success(request, 'Notification deleted.')
+    except Notification.DoesNotExist:
+        messages.error(request, 'Notification not found.')
     return redirect('notifications')
 
 

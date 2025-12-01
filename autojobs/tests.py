@@ -2,6 +2,7 @@
 autojobs/tests.py — API tests for shops, mechanics, and bookings
 """
 from django.test import TestCase
+from django.test import Client
 from django.contrib.auth.models import User
 from rest_framework.test import APIClient
 from rest_framework import status
@@ -353,6 +354,22 @@ class ShopEdgeCaseTests(TestCase):
         data = resp.json()
         self.assertEqual(data['name'], 'Test Shop')
         self.assertEqual(data['id'], self.shop.id)
+
+
+class TemplateRenderTests(TestCase):
+    def setUp(self):
+        self.client = Client()
+
+    def test_all_shops_page_renders(self):
+        resp = self.client.get('/all-shops/', follow=True)
+        self.assertEqual(resp.status_code, 200)
+        # Ensure no TemplateSyntaxError text appears in the rendered content
+        self.assertNotIn(b'TemplateSyntaxError', resp.content)
+
+    def test_emergency_services_page_renders(self):
+        resp = self.client.get('/emergency-services/', follow=True)
+        self.assertEqual(resp.status_code, 200)
+        self.assertNotIn(b'TemplateSyntaxError', resp.content)
 
 
 class MeEndpointTests(TestCase):

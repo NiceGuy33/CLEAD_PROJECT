@@ -229,28 +229,126 @@
         <form method="post" id="booking-form">
             {% csrf_token %}
             <input type="hidden" id="selected-service" name="service_type" required>
-            
+
+            <!-- Service Selection -->
+            <div class="form-group">
+                <label>🔧 Service Type</label>
+                <select class="form-control" id="service-type" name="service_type" required>
+                    <option value="">Select a service</option>
+                    <option value="general_repair">General Repair</option>
+                    <option value="battery_replacement">Battery Replacement</option>
+                    <option value="tire_service">Tire Service</option>
+                    <option value="emergency_roadside">Emergency Roadside Help</option>
+                </select>
+            </div>
+
+            <!-- Priority Level -->
+            <div class="form-group">
+                <label>⚡ Priority Level</label>
+                <select class="form-control" id="priority-level" name="priority_level">
+                    <option value="normal">Normal</option>
+                    <option value="high">High</option>
+                    <option value="emergency">Emergency</option>
+                </select>
+            </div>
+
+            <!-- Date and Time -->
             <div class="form-group">
                 <label>📅 Date</label>
                 <input type="date" class="form-control" id="booking-date" name="date" required>
             </div>
-            
             <div class="form-group">
                 <label>⏰ Time</label>
                 <input type="time" class="form-control" id="booking-time" name="time" required>
             </div>
-            
+
+            <!-- Vehicle Details -->
+            <div class="form-group">
+                <h6 class="text-muted mb-3">🚗 Vehicle Details</h6>
+                <div class="row">
+                    <div class="col-md-6 mb-2">
+                        <input type="text" class="form-control" name="vehicle_make" placeholder="Make (e.g., Toyota)">
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <input type="text" class="form-control" name="vehicle_model" placeholder="Model (e.g., Camry)">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 mb-2">
+                        <input type="number" class="form-control" name="vehicle_year" placeholder="Year">
+                    </div>
+                    <div class="col-md-4 mb-2">
+                        <input type="text" class="form-control" name="vehicle_plate_number" placeholder="License Plate">
+                    </div>
+                    <div class="col-md-4 mb-2">
+                        <input type="text" class="form-control" name="vehicle_color" placeholder="Color">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-2">
+                        <input type="number" class="form-control" name="vehicle_mileage" placeholder="Mileage">
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <select class="form-control" name="vehicle_fuel_type">
+                            <option value="">Fuel Type</option>
+                            <option value="gasoline">Gasoline</option>
+                            <option value="diesel">Diesel</option>
+                            <option value="electric">Electric</option>
+                            <option value="hybrid">Hybrid</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="form-group">
+                <h6 class="text-muted mb-3">📞 Contact Information</h6>
+                <div class="row">
+                    <div class="col-md-6 mb-2">
+                        <input type="tel" class="form-control" name="customer_phone" placeholder="Phone Number">
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <input type="email" class="form-control" name="customer_email" placeholder="Email Address">
+                    </div>
+                </div>
+                <textarea class="form-control" name="customer_address" rows="2" placeholder="Address for pickup/dropoff"></textarea>
+            </div>
+
+            <!-- Location Services -->
+            <div class="form-group">
+                <h6 class="text-muted mb-3">📍 Location Services (Optional)</h6>
+                <div class="mb-2">
+                    <input type="text" class="form-control" name="pickup_location" placeholder="Pickup Location">
+                </div>
+                <div class="mb-2">
+                    <input type="text" class="form-control" name="dropoff_location" placeholder="Dropoff Location">
+                </div>
+            </div>
+
+            <!-- Payment Method -->
+            <div class="form-group">
+                <label>💳 Payment Method</label>
+                <select class="form-control" id="payment-method" name="payment_method">
+                    <option value="cash">Cash</option>
+                    <option value="card">Credit/Debit Card</option>
+                    <option value="gcash">GCash</option>
+                    <option value="paymaya">PayMaya</option>
+                    <option value="bank_transfer">Bank Transfer</option>
+                </select>
+            </div>
+
+            <!-- Notes -->
             <div class="form-group">
                 <label>📝 Notes</label>
-                <textarea class="form-control" id="notes" name="notes" rows="3" 
+                <textarea class="form-control" id="notes" name="notes" rows="3"
                           placeholder="Describe your issue..."></textarea>
             </div>
-            
+
             <div class="cost-estimate">
                 <h6>Estimated Cost</h6>
                 <div class="amount">₱ 1,200 – ₱ 1,800</div>
             </div>
-            
+
             <button type="submit" class="confirm-booking-btn">
                 🔵 Confirm Booking
             </button>

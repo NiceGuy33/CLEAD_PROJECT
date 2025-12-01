@@ -25,7 +25,7 @@ from autojobs.views import ShopViewSet, MechanicViewSet, BookingViewSet, MeAPIVi
 from autojobs.web_views import (
     homepage, login_view, signup_view, logout_view, my_bookings, shop_detail,
     find_mechanics, all_shops, help_support, user_profile, change_password,
-    service_history, notifications, mark_notification_read, mark_all_notifications_read,
+    service_history, notifications, mark_notification_read, mark_all_notifications_read, delete_notification,
     toggle_favorite, favorite_shops, cancel_booking, reschedule_booking, payment_history,
     emergency_services, submit_review
 )
@@ -120,6 +120,7 @@ urlpatterns = [
     path('notifications/', notifications, name='notifications'),
     path('notifications/<int:notification_id>/read/', mark_notification_read, name='mark_notification_read'),
     path('notifications/mark-all-read/', mark_all_notifications_read, name='mark_all_notifications_read'),
+    path('notifications/<int:notification_id>/delete/', delete_notification, name='delete_notification'),
     path('shop/<int:shop_id>/favorite/', toggle_favorite, name='toggle_favorite'),
     path('favorites/', favorite_shops, name='favorite_shops'),
     path('find-mechanics/', find_mechanics, name='find_mechanics'),

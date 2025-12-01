@@ -1,247 +1,763 @@
-{% extends 'autojobs/base.html' %}
-
-{% block title %}📅 Book a Service - AutoEdge{% endblock %}
+{% extends "autojobs/base.html" %}
 
 {% block extra_css %}
 <style>
+    /* Hero Section */
     .hero-section {
         background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-        color: white;
-        padding: 30px 0;
+        color: #fff;
+        padding: 60px 0;
+        margin-bottom: 40px;
+        border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+        box-shadow: var(--shadow-lg);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="75" cy="75" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="50" cy="10" r="0.5" fill="rgba(255,255,255,0.15)"/><circle cx="10" cy="50" r="0.5" fill="rgba(255,255,255,0.15)"/><circle cx="90" cy="30" r="0.5" fill="rgba(255,255,255,0.15)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+        opacity: 0.3;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Enhanced Search Bar */
+    .search-section {
+        background: var(--card-bg);
+        border-radius: var(--radius-lg);
+        padding: 30px;
+        box-shadow: var(--shadow-md);
         margin-bottom: 30px;
+        border: 2px solid rgba(255, 107, 53, 0.1);
     }
-    
-    .search-bar-container {
-        max-width: 600px;
-        margin: 0 auto;
-        padding: 0 15px;
-    }
-    
-    .search-bar {
-        background: white;
-        border-radius: 25px;
+
+    .search-form .form-control {
+        border: 2px solid #e5e7eb;
+        font-size: 1.1rem;
         padding: 12px 20px;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
     }
-    
-    .search-bar input {
-        border: none;
-        outline: none;
-        flex: 1;
-        font-size: 1rem;
+
+    .search-form .form-control:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
     }
-    
-    .search-bar button {
-        background: var(--primary-color);
-        border: none;
-        color: white;
-        padding: 8px 15px;
-        border-radius: 20px;
-        cursor: pointer;
-    }
-    
-    .shops-list {
-        padding: 0 15px;
-        margin-bottom: 100px;
-    }
-    
-    .shop-card {
-        background: white;
-        border-radius: 20px;
-        padding: 20px;
-        margin-bottom: 20px;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        transition: transform 0.2s;
-    }
-    
-    .shop-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 6px 20px rgba(0,0,0,0.15);
-    }
-    
-    .shop-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: start;
-        margin-bottom: 15px;
-    }
-    
-    .shop-info h4 {
-        margin: 0 0 5px 0;
-        color: var(--dark-color);
-    }
-    
-    .shop-info .address {
-        color: #666;
-        font-size: 0.9rem;
-        margin-bottom: 10px;
-    }
-    
-    .shop-rating {
-        text-align: right;
-    }
-    
-    .shop-rating .rating {
-        color: #ffa500;
+
+    .search-form .btn {
+        padding: 12px 24px;
         font-weight: 600;
+        font-size: 1.1rem;
+        border-radius: var(--radius-md);
+        transition: all 0.3s ease;
+    }
+
+    .search-form .btn-primary {
+        background: linear-gradient(135deg, var(--primary-color), #e55a2b);
+        border: none;
+        box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+    }
+
+    .search-form .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(255, 107, 53, 0.4);
+    }
+
+    .search-form .btn-outline-secondary {
+        border: 2px solid var(--secondary-color);
+        color: var(--secondary-color);
+        background: transparent;
+    }
+
+    .search-form .btn-outline-secondary:hover {
+        background: var(--secondary-color);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    /* Enhanced Filters Card */
+    .filters-card {
+        background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+        border: 2px solid rgba(255, 107, 53, 0.1);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-md);
+        overflow: hidden;
+    }
+
+    .filters-card .card-header {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        border-bottom: none;
+        padding: 20px 24px;
+    }
+
+    .filters-card .card-header h5 {
+        margin: 0;
+        font-weight: 700;
         font-size: 1.2rem;
     }
-    
-    .shop-rating .reviews {
-        color: #666;
-        font-size: 0.85rem;
+
+    .filters-card .card-body {
+        padding: 24px;
     }
-    
-    .shop-details {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-top: 15px;
-        padding-top: 15px;
-        border-top: 1px solid #e0e0e0;
-    }
-    
-    .services-badges {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-    }
-    
-    .service-badge {
-        background: #f0f0f0;
-        padding: 5px 12px;
-        border-radius: 15px;
-        font-size: 0.85rem;
+
+    .filters-card .form-label {
         color: var(--dark-color);
-    }
-    
-    .distance-badge {
-        background: var(--primary-color);
-        color: white;
-        padding: 5px 12px;
-        border-radius: 15px;
-        font-size: 0.9rem;
         font-weight: 600;
+        margin-bottom: 8px;
     }
-    
-    .book-btn {
-        background: var(--primary-color);
+
+    .filters-card .form-select {
+        border: 2px solid #e5e7eb;
+        border-radius: var(--radius-md);
+        padding: 10px 12px;
+        font-weight: 500;
+    }
+
+    .filters-card .form-select:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+    }
+
+    .filters-card .btn {
+        padding: 10px 20px;
+        font-weight: 600;
+        border-radius: var(--radius-md);
+        transition: all 0.3s ease;
+    }
+
+    .filters-card .btn-outline-secondary {
+        border: 2px solid #6b7280;
+        color: #6b7280;
+    }
+
+    .filters-card .btn-outline-secondary:hover {
+        background: #6b7280;
         color: white;
+        transform: translateY(-1px);
+    }
+
+    .filters-card .btn-primary {
+        background: linear-gradient(135deg, var(--primary-color), #e55a2b);
         border: none;
-        border-radius: 20px;
-        padding: 12px 25px;
-        text-decoration: none;
-        display: inline-block;
-        margin-top: 15px;
-        width: 100%;
-        text-align: center;
-        font-weight: 600;
-        transition: transform 0.2s;
+        box-shadow: 0 3px 8px rgba(255, 107, 53, 0.3);
     }
-    
-    .book-btn:hover {
+
+    .filters-card .btn-primary:hover {
         transform: translateY(-2px);
+        box-shadow: 0 5px 12px rgba(255, 107, 53, 0.4);
+    }
+
+    /* Shop Cards Enhancement */
+    .shop-card {
+        border: 2px solid rgba(255, 107, 53, 0.1);
+        transition: all 0.3s ease;
+        background: linear-gradient(135deg, #ffffff, #f8fafc);
+    }
+
+    .shop-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+        border-color: var(--primary-color);
+    }
+
+    .shop-card .card-title {
+        color: var(--dark-color);
+        font-weight: 700;
+    }
+
+    .shop-card .rating-stars {
+        font-size: 1.1rem;
+    }
+
+    .shop-card .badge {
+        font-weight: 600;
+        padding: 6px 12px;
+        border-radius: var(--radius-sm);
+    }
+
+    .shop-card .btn {
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .shop-card .btn-primary {
+        background: linear-gradient(135deg, var(--primary-color), #e55a2b);
+        border: none;
+        box-shadow: 0 3px 8px rgba(255, 107, 53, 0.3);
+    }
+
+    .shop-card .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 12px rgba(255, 107, 53, 0.4);
+    }
+
+    .shop-card .btn-outline-danger {
+        border: 2px solid #dc3545;
+        color: #dc3545;
+    }
+
+    .shop-card .btn-outline-danger:hover {
+        background: #dc3545;
         color: white;
-        box-shadow: 0 4px 15px rgba(255, 107, 53, 0.4);
+        transform: translateY(-2px);
     }
-    
+
+    /* Results Header */
+    .results-header {
+        background: var(--card-bg);
+        border-radius: var(--radius-lg);
+        padding: 20px 24px;
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 30px;
+        border: 2px solid rgba(255, 107, 53, 0.1);
+    }
+
+    .results-header h4 {
+        color: var(--dark-color);
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .results-header .btn-group .btn {
+        border: 2px solid var(--secondary-color);
+        color: var(--secondary-color);
+        font-weight: 600;
+        border-radius: var(--radius-md);
+        padding: 8px 16px;
+        transition: all 0.3s ease;
+    }
+
+    .results-header .btn-group .btn.active {
+        background: var(--secondary-color);
+        color: white;
+        box-shadow: 0 3px 8px rgba(0, 78, 137, 0.3);
+    }
+
+    .results-header .btn-group .btn:hover {
+        background: var(--secondary-color);
+        color: white;
+        transform: translateY(-1px);
+    }
+
+    /* Empty State */
     .empty-state {
+        background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+        border-radius: var(--radius-lg);
+        padding: 60px 40px;
         text-align: center;
-        padding: 60px 20px;
-        color: #666;
+        box-shadow: var(--shadow-md);
+        border: 2px solid rgba(255, 107, 53, 0.1);
     }
-    
-    .empty-state .icon {
-        font-size: 4rem;
+
+    .empty-state i {
+        color: var(--primary-color);
         margin-bottom: 20px;
+    }
+
+    .empty-state h5 {
+        color: var(--dark-color);
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .empty-state p {
+        color: var(--muted-color);
+        margin-bottom: 30px;
+    }
+
+    .empty-state .btn {
+        background: linear-gradient(135deg, var(--primary-color), #e55a2b);
+        border: none;
+        padding: 12px 24px;
+        font-weight: 600;
+        border-radius: var(--radius-md);
+        box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+        transition: all 0.3s ease;
+    }
+
+    .empty-state .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(255, 107, 53, 0.4);
+    }
+
+    /* Load More Button */
+    .load-more-section {
+        margin-top: 40px;
+    }
+
+    .load-more-section .btn {
+        background: linear-gradient(135deg, var(--primary-color), #e55a2b);
+        border: none;
+        padding: 14px 28px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        border-radius: var(--radius-md);
+        box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+        transition: all 0.3s ease;
+    }
+
+    .load-more-section .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(255, 107, 53, 0.4);
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 768px) {
+        .hero-section {
+            padding: 40px 0;
+        }
+
+        .search-section {
+            padding: 20px;
+        }
+
+        .filters-card .card-body {
+            padding: 20px;
+        }
+
+        .results-header {
+            padding: 16px 20px;
+        }
+
+        .empty-state {
+            padding: 40px 20px;
+        }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="hero-section">
-    <div class="search-bar-container">
-        <h2 class="text-center mb-4">📅 Book a Service</h2>
-        <div class="search-bar">
-            <span>🔍</span>
-            <input type="text" id="location-search" placeholder="Enter your location or allow GPS access" 
-                   value="{% if user_lat %}Lat: {{ user_lat }}, Lng: {{ user_lng }}{% endif %}" />
-            <button onclick="getLocation()">📍 GPS</button>
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 hero-content text-center">
+                <h1 class="display-4 fw-bold mb-3">🔧 Find Repair Shops Near You</h1>
+                <p class="lead mb-0">Discover trusted auto repair shops with advanced filtering options and real-time
+                    location services</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <!-- Enhanced Search Bar -->
+    <div class="search-section">
+        <form method="get" class="search-form d-flex gap-3 flex-wrap align-items-center">
+            <div class="flex-grow-1">
+                <input type="text" name="search" value="{{ search_query }}" class="form-control form-control-lg"
+                    placeholder="🔍 Search shops by name, service, or location..."
+                    style="border-radius: 25px; font-size: 1.1rem;">
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg">
+                🔍 Search
+            </button>
+            <button type="button" class="btn btn-outline-secondary btn-lg" id="get-location-btn"
+                onclick="getLocation()">
+                📍 Get My Location
+            </button>
+        </form>
+    </div>
+
+    <!-- Advanced Filters -->
+    <div class="card mb-4 filters-card">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">Advanced Filters</h5>
+        </div>
+        <div class="card-body">
+            <form method="get">
+                <!-- Hidden fields for search and location -->
+                <input type="hidden" name="search" value="{{ search_query }}">
+                <input type="hidden" name="lat" value="{{ user_lat }}">
+                <input type="hidden" name="lng" value="{{ user_lng }}">
+
+                <div class="row g-3">
+                    <!-- Service Type -->
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Service Type</label>
+                        <select class="form-select" name="service" onchange="this.form.submit()">
+                            <option value="">All Services</option>
+                            {% for service_code, service_name in service_choices %}
+                            {% if service_filter == service_code %}
+                            <option value="{{ service_code }}" selected>{{ service_name }}</option>
+                            {% else %}
+                            <option value="{{ service_code }}">{{ service_name }}</option>
+                            {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Min Rating -->
+                    <div class="col-md-2">
+                        <label class="form-label fw-bold">Min Rating</label>
+                        <select class="form-select" name="min_rating" onchange="this.form.submit()">
+                            <option value="">Any</option>
+                            {% if min_rating == "3" %}
+                            <option value="3" selected>3+</option>
+                            {% else %}
+                            <option value="3">3+</option>
+                            {% endif %}
+                            {% if min_rating == "4" %}
+                            <option value="4" selected>4+</option>
+                            {% else %}
+                            <option value="4">4+</option>
+                            {% endif %}
+                            {% if min_rating == "4.5" %}
+                            <option value="4.5" selected>4.5+</option>
+                            {% else %}
+                            <option value="4.5">4.5+</option>
+                            {% endif %}
+                        </select>
+                    </div>
+
+                    <!-- Max Distance -->
+                    <div class="col-md-2">
+                        <label class="form-label fw-bold">Max Distance</label>
+                        <select class="form-select" name="max_distance" onchange="this.form.submit()">
+                            <option value="">Any</option>
+                            {% if max_distance == "5" %}
+                            <option value="5" selected>≤ 5 km</option>
+                            {% else %}
+                            <option value="5">≤ 5 km</option>
+                            {% endif %}
+                            {% if max_distance == "10" %}
+                            <option value="10" selected>≤ 10 km</option>
+                            {% else %}
+                            <option value="10">≤ 10 km</option>
+                            {% endif %}
+                            {% if max_distance == "20" %}
+                            <option value="20" selected>≤ 20 km</option>
+                            {% else %}
+                            <option value="20">≤ 20 km</option>
+                            {% endif %}
+                            {% if max_distance == "50" %}
+                            <option value="50" selected>≤ 50 km</option>
+                            {% else %}
+                            <option value="50">≤ 50 km</option>
+                            {% endif %}
+                        </select>
+                    </div>
+
+                    <!-- Sort By -->
+                    <div class="col-md-2">
+                        <label class="form-label fw-bold">Sort By</label>
+                        <select class="form-select" name="sort" onchange="this.form.submit()">
+                            {% if sort_by == "distance" %}
+                            <option value="distance" selected>Distance</option>
+                            {% else %}
+                            <option value="distance">Distance</option>
+                            {% endif %}
+                            {% if sort_by == "rating" %}
+                            <option value="rating" selected>Rating</option>
+                            {% else %}
+                            <option value="rating">Rating</option>
+                            {% endif %}
+                            {% if sort_by == "name" %}
+                            <option value="name" selected>Name</option>
+                            {% else %}
+                            <option value="name">Name</option>
+                            {% endif %}
+                        </select>
+                    </div>
+
+                    <!-- 24/7 Only -->
+                    <div class="col-md-2 d-flex align-items-end">
+                        <div class="form-check">
+                            {% if is_24_7_filter == "true" %}
+                            <input class="form-check-input" type="checkbox" name="is_24_7" value="true" id="is247"
+                                checked onchange="this.form.submit()">
+                            {% else %}
+                            <input class="form-check-input" type="checkbox" name="is_24_7" value="true" id="is247"
+                                onchange="this.form.submit()">
+                            {% endif %}
+                            <label class="form-check-label fw-bold" for="is247">
+                                24/7 Only
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="col-md-1 d-flex align-items-end">
+                        <button type="button" class="btn btn-outline-secondary me-2" id="reset-btn">Reset</button>
+                        <button type="submit" class="btn btn-primary"
+                            style="background: var(--primary-color); border: none;">
+                            Apply
+                        </button>
+                    </div>
+                </div>
+            </form>
         </div>
     </div>
 </div>
 
-<div class="container">
-    <div class="shops-list">
-        {% if shops %}
-            {% for shop in shops %}
-            <div class="shop-card">
-                <div class="shop-header">
-                    <div class="shop-info">
-                        <h4>{{ shop.name }}</h4>
-                        <div class="address">📍 {{ shop.address }}</div>
-                        {% if shop.phone %}
-                        <div class="text-muted small">📞 {{ shop.phone }}</div>
-                        {% endif %}
-                    </div>
-                    <div class="shop-rating">
-                        <div class="rating">⭐ {{ shop.rating|default:"4.5" }}</div>
-                        <div class="reviews">({{ shop.reviews_count|default:"0" }} reviews)</div>
-                    </div>
-                </div>
-                
-                <div class="shop-details">
-                    <div class="services-badges">
-                        {% if shop.services %}
-                            {% for service in shop.services %}
-                            <span class="service-badge">{{ service|title }}</span>
-                            {% endfor %}
-                        {% else %}
-                            <span class="service-badge">General Repair</span>
-                            <span class="service-badge">Maintenance</span>
-                        {% endif %}
-                    </div>
-                    {% if shop.distance_km %}
-                    <div class="distance-badge">{{ shop.distance_km }} km away</div>
-                    {% endif %}
-                </div>
-                
-                <a href="{% url 'shop_detail' shop.id %}{% if user_lat %}?lat={{ user_lat }}&lng={{ user_lng }}{% endif %}" class="book-btn">
-                    🔵 Book Service Now
-                </a>
-            </div>
-            {% endfor %}
-        {% else %}
-            <div class="empty-state">
-                <div class="icon">🔧</div>
-                <h3>No Shops Available</h3>
-                <p>We're working on adding more repair shops to serve you better.</p>
-                <p class="small text-muted">Try enabling GPS to find nearby shops, or check back later.</p>
-            </div>
-        {% endif %}
+<!-- Shop Results -->
+<div class="results-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <h4>Found {{ shops|length }} shop{{ shops|length|pluralize }}</h4>
+        <div class="btn-group" role="group">
+            <input type="radio" class="btn-check" name="view" id="grid-view" autocomplete="off" checked>
+            <label class="btn btn-outline-secondary btn-sm" for="grid-view">Grid</label>
+            <input type="radio" class="btn-check" name="view" id="list-view" autocomplete="off">
+            <label class="btn btn-outline-secondary btn-sm" for="list-view">List</label>
+        </div>
     </div>
 </div>
 
-<script>
-function getLocation() {
-    if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-            function(position) {
-                const lat = position.coords.latitude;
-                const lng = position.coords.longitude;
-                window.location.href = `?lat=${lat}&lng=${lng}`;
-            },
-            function(error) {
-                alert('Unable to get your location. Please enter it manually.');
-            }
-        );
-    } else {
-        alert('Geolocation is not supported by your browser.');
-    }
-}
-</script>
-{% endblock %}
+<!-- Shop Grid/List -->
+<div id="shop-container" class="row g-4">
+    {% for shop in shops %}
+    <div class="col-lg-6 col-xl-4">
+        <div class="card h-100 shop-card" data-shop-id="{{ shop.id }}">
+            <div class="card-body d-flex flex-column">
+                <!-- Shop Header -->
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <h5 class="card-title mb-1">{{ shop.name }}</h5>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="rating-stars">
+                                {% for i in "12345"|make_list %}
+                                {% if shop.rating >= forloop.counter %}
+                                ⭐
+                                {% elif shop.rating >= forloop.counter|add:-0.5 %}
+                                ⭐
+                                {% else %}
+                                ☆
+                                {% endif %}
+                                {% endfor %}
+                                <span class="ms-1 text-muted">{{ shop.rating }}</span>
+                            </div>
+                            <span class="text-muted">({{ shop.reviews_count }} review{{ shop.reviews_count|pluralize
+                                }})</span>
+                        </div>
+                    </div>
+                    {% if shop.is_24_7 %}
+                    <span class="badge bg-success">24/7</span>
+                    {% else %}
+                    <span class="badge bg-info">Business Hours</span>
+                    {% endif %}
+                </div>
 
+                <!-- Distance and Location -->
+                <div class="mb-3">
+                    {% if shop.distance_km %}
+                    <p class="mb-1 text-primary">
+                        <i class="fas fa-map-marker-alt"></i> {{ shop.distance_km }} km away
+                    </p>
+                    {% endif %}
+                    <p class="mb-1 text-muted small">{{ shop.address|truncatechars:60 }}</p>
+                    {% if shop.phone %}
+                    <p class="mb-0 text-muted small">
+                        <i class="fas fa-phone"></i> {{ shop.phone }}
+                    </p>
+                    {% endif %}
+                </div>
+
+                <!-- Services -->
+                {% if shop.services %}
+                <div class="mb-3">
+                    <p class="mb-2 fw-bold small">Services:</p>
+                    <div class="d-flex flex-wrap gap-1">
+                        {% for service in shop.services %}
+                        <span class="badge bg-light text-dark small">{{ service|title }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Operating Hours -->
+                {% if not shop.is_24_7 %}
+                <div class="mb-3">
+                    <p class="mb-2 fw-bold small">Today's Hours:</p>
+                    <p class="mb-0 small">
+                        {% load autojobs_tags %}
+                        {% get_today_hours shop as today_hours %}
+                        {% if today_hours %}
+                        {{ today_hours.0|time:"g:i A" }} - {{ today_hours.1|time:"g:i A" }}
+                        {% if shop.is_open_now %}
+                        <span class="badge bg-success ms-2">Open Now</span>
+                        {% else %}
+                        <span class="badge bg-danger ms-2">Closed</span>
+                        {% endif %}
+                        {% else %}
+                        Closed Today
+                        {% endif %}
+                    </p>
+                </div>
+                {% endif %}
+
+                <!-- Action Buttons -->
+                <div class="mt-auto">
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'shop_detail' shop.id %}" class="btn btn-primary btn-sm flex-fill"
+                            style="background: var(--primary-color); border: none;">
+                            View Details
+                        </a>
+                        {% if user.is_authenticated %}
+                        <button class="btn btn-outline-danger btn-sm favorite-btn" data-shop-id="{{ shop.id }}">
+                            <i class="fas fa-heart"></i>
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="text-center py-5">
+            <div class="mb-3">
+                <i class="fas fa-search" style="font-size: 3rem; color: var(--muted-color);"></i>
+            </div>
+            <h5 class="text-muted">No shops found</h5>
+            <p class="text-muted">Try adjusting your filters or search terms</p>
+            <button type="button" class="btn btn-primary" onclick="getLocation()"
+                style="background: var(--primary-color); border: none;">
+                📍 Get My Location
+            </button>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Load More Button (for future pagination) -->
+{% if shops|length >= 20 %}
+<div class="text-center load-more-section">
+    <button class="btn btn-outline-primary" id="load-more-btn">
+        Load More Shops
+    </button>
+</div>
+{% endif %}
+</div>
+
+<script>
+    function getLocation() {
+        if (navigator.geolocation) {
+            // Show loading state
+            const btn = document.getElementById('get-location-btn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '📍 Getting location...';
+            btn.disabled = true;
+
+            navigator.geolocation.getCurrentPosition(
+                function (position) {
+                    let params = new URLSearchParams(window.location.search);
+                    params.set('lat', position.coords.latitude);
+                    params.set('lng', position.coords.longitude);
+                    window.location.search = params.toString();
+                },
+                function (error) {
+                    console.error('Geolocation error:', error);
+                    alert("Unable to get your location. Please check your browser settings and try again.");
+                    // Reset button
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }
+            );
+        } else {
+            alert("Geolocation is not supported by this browser.");
+        }
+    }
+
+    // Reset filters functionality
+    document.getElementById('reset-btn').addEventListener('click', function () {
+        // Clear filter inputs but keep search and location
+        const form = this.closest('form');
+        const selects = form.querySelectorAll('select[name="service"], select[name="min_rating"], select[name="max_distance"], select[name="sort"]');
+        const checkbox = form.querySelector('input[name="is_24_7"]');
+
+        selects.forEach(select => {
+            select.value = '';
+        });
+
+        if (checkbox) {
+            checkbox.checked = false;
+        }
+
+        // Submit the form to reset
+        form.submit();
+    });
+
+    // Favorite button functionality
+    document.querySelectorAll('.favorite-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const shopId = this.getAttribute('data-shop-id');
+            const icon = this.querySelector('i');
+
+            // Toggle favorite state (this would need backend integration)
+            if (icon.classList.contains('fas')) {
+                // Currently favorited, remove
+                icon.classList.remove('fas');
+                icon.classList.add('far');
+                this.classList.remove('btn-danger');
+                this.classList.add('btn-outline-danger');
+                // Here you would make an AJAX call to remove from favorites
+                console.log('Remove from favorites:', shopId);
+            } else {
+                // Not favorited, add
+                icon.classList.remove('far');
+                icon.classList.add('fas');
+                this.classList.remove('btn-outline-danger');
+                this.classList.add('btn-danger');
+                // Here you would make an AJAX call to add to favorites
+                console.log('Add to favorites:', shopId);
+            }
+        });
+    });
+
+    // View toggle functionality (Grid/List)
+    document.querySelectorAll('input[name="view"]').forEach(radio => {
+        radio.addEventListener('change', function () {
+            const container = document.getElementById('shop-container');
+            if (this.id === 'list-view') {
+                container.classList.add('list-view');
+                // Adjust column classes for list view
+                container.querySelectorAll('.col-lg-6').forEach(col => {
+                    col.classList.remove('col-lg-6', 'col-xl-4');
+                    col.classList.add('col-12');
+                });
+            } else {
+                container.classList.remove('list-view');
+                // Reset to grid view
+                container.querySelectorAll('.col-12').forEach(col => {
+                    col.classList.remove('col-12');
+                    col.classList.add('col-lg-6', 'col-xl-4');
+                });
+            }
+        });
+    });
+
+    // Load more functionality (placeholder)
+    document.getElementById('load-more-btn')?.addEventListener('click', function () {
+        // This would need backend pagination implementation
+        alert('Load more functionality would be implemented with pagination');
+    });
+
+    // Add some CSS for list view
+    const style = document.createElement('style');
+    style.textContent = `
+        .list-view .shop-card {
+            flex-direction: row !important;
+        }
+        .list-view .card-body {
+            flex-direction: row !important;
+            align-items: center !important;
+        }
+        .list-view .shop-card .d-flex.justify-content-between {
+            flex-direction: column !important;
+            align-items: flex-start !important;
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+
+{% endblock %}

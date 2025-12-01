@@ -1,53 +1,144 @@
 {% extends 'autojobs/base.html' %}
 
-{% block title %}Help & Support - AutoEdge{% endblock %}
+{% block title %}💬 Help & Support - AutoEdge{% endblock %}
 
-{% block content %}
-<div class="container my-5">
-    <div class="row">
-        <div class="col-md-8 mx-auto">
-            <h2 class="mb-4">💬 Help & Support</h2>
+{% block extra_css %}
+<style>
+.support-hero { background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); color: #fff; padding: 30px 0; margin-bottom: 20px; }
+.support-container { max-width: 1100px; margin: 0 auto; padding: 0 15px; }
+.quick-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 10px; }
+.quick-action { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); color: #fff; padding: 12px; border-radius: 12px; text-align: center; text-decoration: none; }
+.quick-action:hover { background: rgba(255,255,255,0.25); }
 
-            <div class="card shadow mb-4">
-                <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0">Frequently Asked Questions</h5>
-                </div>
-                <div class="card-body">
-                    <div class="mb-3">
-                        <h6>How do I book a service?</h6>
-                        <p class="text-muted">Browse shops, select a service type, choose date and time, and confirm your booking.</p>
-                    </div>
-                    <div class="mb-3">
-                        <h6>Can I cancel or reschedule a booking?</h6>
-                        <p class="text-muted">Yes, you can cancel or reschedule bookings from your "My Bookings" page.</p>
-                    </div>
-                    <div class="mb-3">
-                        <h6>How do I find shops near me?</h6>
-                        <p class="text-muted">Allow GPS access or search for a location name to see nearby shops on the map.</p>
-                    </div>
-                    <div class="mb-3">
-                        <h6>What payment methods are accepted?</h6>
-                        <p class="text-muted">Payment methods vary by shop. Common methods include cash, card, GCash, and PayMaya.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card shadow">
-                <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0">Contact Us</h5>
-                </div>
-                <div class="card-body">
-                    <p><strong>Email:</strong> <a href="mailto:cleadauto548@gmail.com">cleadauto548@gmail.com</a></p>
-                    <p><strong>Phone:</strong> <a href="tel:09932747816">09932747816</a></p>
-                    <p class="text-muted">We're here to help! Contact us for any questions or support.</p>
-                </div>
-            </div>
-
-            <div class="text-center mt-4">
-                <a href="{% url 'homepage' %}" class="btn btn-outline-primary">← Back to Home</a>
-            </div>
-        </div>
-    </div>
-</div>
+.section-card { background: #fff; border-radius: 16px; padding: 18px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); margin-bottom: 18px; }
+.section-header { display:flex; align-items:center; gap:8px; margin-bottom: 12px; }
+.faq-item { padding: 10px; border: 1px solid #eee; border-radius: 10px; margin-bottom: 8px; }
+.faq-item h6 { margin: 0 0 6px 0; }
+.tile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.tile { border: 1px solid #eee; border-radius: 12px; padding: 12px; background: #fff; }
+.tile h6 { margin: 0 0 6px 0; }
+.contact-list a { text-decoration: none; }
+.feedback-row .form-control { border-radius: 10px; }
+@media (max-width: 768px) {
+  .quick-actions { grid-template-columns: repeat(2, 1fr); }
+  .tile-grid { grid-template-columns: 1fr; }
+}
+</style>
 {% endblock %}
 
+{% block content %}
+<div class="support-hero">
+  <div class="support-container">
+    <h2>💬 Help & Support</h2>
+    <p class="mb-2">Find answers, troubleshoot issues, and contact us.</p>
+    <div class="quick-actions">
+      <a class="quick-action" href="{% url 'all_shops' %}">📅 Book a Service</a>
+      <a class="quick-action" href="{% url 'my_bookings' %}">📂 My Bookings</a>
+      <a class="quick-action" href="{% url 'notifications' %}">🔔 Notifications</a>
+      <a class="quick-action" href="{% url 'user_profile' %}">👤 Profile & Settings</a>
+    </div>
+  </div>
+</div>
+
+<div class="support-container">
+  <div class="section-card">
+    <div class="section-header"><span>🧭</span><h5 class="mb-0">Getting Started</h5></div>
+    <div class="tile-grid">
+      <div class="tile">
+        <h6>How to book</h6>
+        <p class="text-muted small mb-2">Find a shop, select a service, choose date/time, confirm. You will receive a confirmation notification.</p>
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'all_shops' %}">Start Booking</a>
+      </div>
+      <div class="tile">
+        <h6>Find nearby shops</h6>
+        <p class="text-muted small mb-2">Use GPS on the homepage or the Book a Service page to filter by distance.</p>
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'homepage' %}">Open Map</a>
+      </div>
+      <div class="tile">
+        <h6>Update your profile</h6>
+        <p class="text-muted small mb-2">Keep your contact and vehicle details updated for faster bookings.</p>
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'user_profile' %}">Open Profile</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-header"><span>❓</span><h5 class="mb-0">Frequently Asked Questions</h5></div>
+    <div class="faq-item">
+      <h6>Can I cancel or reschedule a booking?</h6>
+      <p class="text-muted small">Yes. Go to My Bookings, choose your booking, and use Cancel or Reschedule. Bookings marked completed or already canceled cannot be modified.</p>
+    </div>
+    <div class="faq-item">
+      <h6>What services can I book?</h6>
+      <p class="text-muted small">General Repair, Battery Replacement, Tire Service, and Emergency Roadside Help. Availability may vary by shop.</p>
+    </div>
+    <div class="faq-item">
+      <h6>How is pricing calculated?</h6>
+      <p class="text-muted small">Each service has default pricing/duration. Final total may include parts and labor. You will see updated totals in your Service History after completion.</p>
+    </div>
+    <div class="faq-item">
+      <h6>Which payment methods are supported?</h6>
+      <p class="text-muted small">Cash, Card, GCash, PayMaya, Bank Transfer (varies by shop). Check the shop detail page for availability.</p>
+    </div>
+    <div class="faq-item">
+      <h6>How do reviews work?</h6>
+      <p class="text-muted small">After a completed booking, you can leave a rating and review on the shop detail page. Verified reviews are linked to completed bookings.</p>
+    </div>
+    <div class="faq-item">
+      <h6>Map not loading or wrong location?</h6>
+      <p class="text-muted small">Ensure GPS is enabled and you allow browser location access. You can also search by location name on the homepage.</p>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-header"><span>🛠️</span><h5 class="mb-0">Troubleshooting</h5></div>
+    <div class="tile-grid">
+      <div class="tile">
+        <h6>Cannot get location</h6>
+        <p class="text-muted small">Make sure your browser has permission to access location, or enter your location manually.</p>
+      </div>
+      <div class="tile">
+        <h6>Booking conflicts</h6>
+        <p class="text-muted small">If a mechanic or shop has another booking at the same time, you’ll be asked to choose another time.</p>
+      </div>
+      <div class="tile">
+        <h6>Notifications</h6>
+        <p class="text-muted small">Check the Notifications page for updates like confirmations, reschedules, and reminders.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-header"><span>📞</span><h5 class="mb-0">Contact & Feedback</h5></div>
+    <div class="row">
+      <div class="col-md-6">
+        <div class="tile contact-list">
+          <h6>Contact Us</h6>
+          <p class="mb-1"><strong>Email:</strong> <a href="mailto:cleadauto548@gmail.com">cleadauto548@gmail.com</a></p>
+          <p class="mb-1"><strong>Phone:</strong> <a href="tel:09932747816">09932747816</a></p>
+          <p class="text-muted small">We typically respond within 24 hours.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="tile">
+          <h6>Send Feedback</h6>
+          <form class="feedback-row" method="post" action="#" onsubmit="alert('Thank you for your feedback!'); return false;">
+            {% csrf_token %}
+            <div class="mb-2">
+              <input class="form-control" type="text" name="subject" placeholder="Subject" required />
+            </div>
+            <div class="mb-2">
+              <textarea class="form-control" name="message" rows="3" placeholder="Your message..." required></textarea>
+            </div>
+            <button class="btn btn-primary" type="submit" style="background: var(--primary-color); border: none;">Submit</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-center my-4">
+    <a href="{% url 'homepage' %}" class="btn btn-outline-primary">← Back to Home</a>
+  </div>
+</div>
+{% endblock %}

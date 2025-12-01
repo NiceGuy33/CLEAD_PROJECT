@@ -1,53 +1,405 @@
 {% extends 'autojobs/base.html' %}
 
-{% block title %}Emergency Services - AutoEdge{% endblock %}
+{% block title %}🚨 Emergency Services - AutoEdge{% endblock %}
 
-{% block content %}
-<div class="container my-5">
-    <div class="alert alert-danger mb-4">
-        <h4>🚨 24/7 Emergency Services</h4>
-        <p class="mb-0">These shops are available 24 hours a day, 7 days a week for emergency roadside assistance.</p>
-    </div>
+{% block extra_css %}
+<style>
+    /* Your existing styles remain unchanged */
+    .hero {
+        background: linear-gradient(135deg, #d32f2f, #ff6b35);
+        color: #fff;
+        padding: 24px 0 12px;
+        margin-bottom: 0;
+    }
 
-    {% if shops %}
-        <div class="row">
-            {% for shop in shops %}
-            <div class="col-md-6 col-lg-4 mb-4">
-                <div class="card h-100 shadow-sm border-danger">
-                    <div class="card-header bg-danger text-white">
-                        <span class="badge bg-light text-danger">24/7 Available</span>
-                        <h5 class="mb-0 mt-2">{{ shop.name }}</h5>
-                    </div>
-                    <div class="card-body">
-                        <p class="text-muted small">{{ shop.address }}</p>
-                        <div class="mb-2">
-                            <span class="badge bg-warning text-dark">⭐ {{ shop.rating|default:"0.0" }}</span>
-                            <span class="badge bg-info">{{ shop.reviews_count }} reviews</span>
-                            {% if shop.distance_km %}
-                            <span class="badge bg-secondary">{{ shop.distance_km }} km away</span>
-                            {% endif %}
-                        </div>
-                        {% if shop.phone %}
-                        <p class="small mb-2">📞 {{ shop.phone }}</p>
-                        {% endif %}
-                    </div>
-                    <div class="card-footer bg-white">
-                        <a href="{% url 'shop_detail' shop.id %}" class="btn btn-sm btn-danger">Book Now</a>
-                    </div>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-    {% else %}
-        <div class="alert alert-info text-center py-5">
-            <h5>No 24/7 shops available</h5>
-            <p class="mb-0">Check back later for emergency service providers.</p>
-        </div>
-    {% endif %}
+    .wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 0 15px;
+    }
 
-    <div class="text-center mt-4">
-        <a href="{% url 'homepage' %}" class="btn btn-outline-primary">← Back to Home</a>
-    </div>
-</div>
+    .alert-note {
+        background: #fff;
+        border-radius: 12px;
+        padding: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        margin-top: 12px;
+    }
+
+    .search-bar {
+        background: white;
+        border-radius: 25px;
+        padding: 10px 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        margin-top: 10px;
+    }
+
+    .search-bar input {
+        border: none;
+        outline: none;
+        flex: 1;
+        font-size: 1rem;
+    }
+
+    .search-bar button {
+        background: #b71c1c;
+        border: none;
+        color: white;
+        padding: 8px 15px;
+        border-radius: 20px;
+        cursor: pointer;
+    }
+
+    .filters {
+        background: #fff;
+        border-radius: 0 0 20px 20px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        padding: 12px 15px 8px;
+        margin-bottom: 20px;
+    }
+
+    .filters-grid {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 10px;
+    }
+
+    .col-3 {
+        grid-column: span 3;
+    }
+
+    .col-4 {
+        grid-column: span 4;
+    }
+
+    .col-6 {
+        grid-column: span 6;
+    }
+
+    .col-12 {
+        grid-column: span 12;
+    }
+
+    @media (max-width: 768px) {
+        .filters-grid {
+            grid-template-columns: repeat(6, 1fr);
+        }
+
+        .col-3,
+        .col-4,
+        .col-6,
+        .col-12 {
+            grid-column: span 6;
+        }
+    }
+
+    .filter-label {
+        font-size: 0.85rem;
+        color: #666;
+        margin-bottom: 4px;
+    }
+
+    .filter-input {
+        width: 100%;
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 8px 10px;
+    }
+
+    .list {
+        padding: 0 15px;
+        margin-bottom: 80px;
+    }
+
+    .card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 16px;
+        box-shadow: 0 4px 12px rgba(211, 47, 47, 0.15);
+        border: 1px solid #ffc9c9;
+        margin-bottom: 14px;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+    }
+
+    .info h4 {
+        margin: 0 0 6px;
+        color: #b71c1c;
+    }
+
+    .addr {
+        color: #666;
+        font-size: .9rem;
+        margin-bottom: 6px;
+    }
+
+    .badges {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+    }
+
+    .badge-247 {
+        background: #fff0f0;
+        color: #b71c1c;
+        border: 1px solid #ffb3b3;
+    }
+
+    .badge-open {
+        background: #e8f7ef;
+        color: #2e7d32;
+        border: 1px solid #c8e6c9;
+    }
+
+    .badge-closed {
+        background: #fdecea;
+        color: #c62828;
+        border: 1px solid #f8d7da;
+    }
+
+    .rating {
+        color: #ffa500;
+        font-weight: 600;
+    }
+
+    .dist {
+        background: #ff6b35;
+        color: #fff;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: .85rem;
+    }
+
+    .actions {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    .btn-act {
+        background: #fff;
+        border: 1px solid #e0e0e0;
+        color: #333;
+        border-radius: 10px;
+        padding: 10px;
+        text-align: center;
+        text-decoration: none;
+        font-size: .9rem;
+    }
+
+    .btn-act.primary {
+        background: #b71c1c;
+        color: #fff;
+        border: none;
+        box-shadow: 0 4px 15px rgba(183, 28, 28, 0.25);
+    }
+</style>
 {% endblock %}
 
+{% block content %}
+<div class="hero">
+    <div class="wrap">
+        <h2>🚨 24/7 Emergency Services</h2>
+        <div class="search-bar">
+            <span>🔍</span>
+            <input type="text" id="location-search" placeholder="Enter your location or allow GPS access"
+                value="{% if user_lat %}Lat: {{ user_lat }}, Lng: {{ user_lng }}{% endif %}" />
+            <button type="button" onclick="getLocation()">📍 GPS</button>
+        </div>
+        <div class="alert-note">These shops are available 24 hours a day, 7 days a week for emergency roadside
+            assistance.</div>
+    </div>
+</div>
+
+<div class="shop-filters">
+    <form method="get">
+        {% if user_lat and user_lng %}
+        <input type="hidden" name="lat" value="{{ user_lat }}" />
+        <input type="hidden" name="lng" value="{{ user_lng }}" />
+        {% endif %}
+        <div class="grid grid-cols-6 gap-4">
+
+            <!-- Min Rating -->
+            <div class="col-span-2">
+                <label class="filter-label">Min Rating</label>
+                <select class="filter-input" name="min_rating" onchange="this.form.submit()">
+                    <option value="">Any</option>
+
+                    {% if min_rating == "3" %}
+                    <option value="3" selected>3+</option>
+                    {% else %}
+                    <option value="3">3+</option>
+                    {% endif %}
+
+                    {% if min_rating == "4" %}
+                    <option value="4" selected>4+</option>
+                    {% else %}
+                    <option value="4">4+</option>
+                    {% endif %}
+
+                    {% if min_rating == "4.5" %}
+                    <option value="4.5" selected>4.5+</option>
+                    {% else %}
+                    <option value="4.5">4.5+</option>
+                    {% endif %}
+                </select>
+            </div>
+
+            <!-- Max Distance -->
+            <div class="col-span-3">
+                <label class="filter-label">Max Distance (km)</label>
+                <select class="filter-input" name="max_distance" onchange="this.form.submit()">
+                    <option value="">Any</option>
+
+                    {% if max_distance == "5" %}
+                    <option value="5" selected>≤ 5 km</option>
+                    {% else %}
+                    <option value="5">≤ 5 km</option>
+                    {% endif %}
+
+                    {% if max_distance == "10" %}
+                    <option value="10" selected>≤ 10 km</option>
+                    {% else %}
+                    <option value="10">≤ 10 km</option>
+                    {% endif %}
+
+                    {% if max_distance == "20" %}
+                    <option value="20" selected>≤ 20 km</option>
+                    {% else %}
+                    <option value="20">≤ 20 km</option>
+                    {% endif %}
+
+                    {% if max_distance == "50" %}
+                    <option value="50" selected>≤ 50 km</option>
+                    {% else %}
+                    <option value="50">≤ 50 km</option>
+                    {% endif %}
+                </select>
+            </div>
+
+            <!-- Sort -->
+            <div class="col-span-3">
+                <label class="filter-label">Sort By</label>
+                <select class="filter-input" name="sort_by" onchange="this.form.submit()">
+
+                    {% if sort_by == "distance" %}
+                    <option value="distance" selected>Distance</option>
+                    {% else %}
+                    <option value="distance">Distance</option>
+                    {% endif %}
+
+                    {% if sort_by == "rating" %}
+                    <option value="rating" selected>Rating</option>
+                    {% else %}
+                    <option value="rating">Rating</option>
+                    {% endif %}
+
+                    {% if sort_by == "name" %}
+                    <option value="name" selected>Name</option>
+                    {% else %}
+                    <option value="name">Name</option>
+                    {% endif %}
+
+                </select>
+            </div>
+
+            <!-- Buttons -->
+            <div class="col-span-6" style="display:flex; justify-content:flex-end; gap:10px;">
+                <button type="button" class="btn btn-light" id="reset-btn">Reset</button>
+                <button type="submit" class="btn btn-primary" style="background: var(--primary-color); border:none;">
+                    Apply Filters
+                </button>
+            </div>
+
+        </div>
+
+        <div class="wrap">
+            <div class="list">
+                {% if shops %}
+                {% for shop in shops %}
+                <div class="card">
+                    <div class="header">
+                        <div class="info">
+                            <h4>{{ shop.name }}</h4>
+                            <div class="addr">📍 {{ shop.address }}</div>
+                            {% if shop.phone %}
+                            <div class="text-muted small">📞 {{ shop.phone }}</div>
+                            {% endif %}
+                            <div class="badges">
+                                <span class="badge badge-247">🕘 24/7 Available</span>
+                                {% if shop.is_open_now %}
+                                <span class="badge badge-open">✅ Open Now</span>
+                                {% else %}
+                                <span class="badge badge-closed">⏳ Closed</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div class="rating">⭐ {{ shop.rating|default:"0.0" }}</div>
+                            <div class="text-muted small">({{ shop.reviews_count|default:"0" }} reviews)</div>
+                            {% if shop.distance_km %}
+                            <div class="dist mt-2">{{ shop.distance_km }} km</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="actions">
+                        {% if shop.phone %}
+                        <a class="btn-act" href="tel:{{ shop.phone }}">📞 Call</a>
+                        {% else %}
+                        <a class="btn-act" href="#" onclick="return false;" style="opacity:.6;">📞 Call</a>
+                        {% endif %}
+                        <a class="btn-act"
+                            href="https://www.openstreetmap.org/directions?to={{ shop.latitude }},{{ shop.longitude }}"
+                            target="_blank">🧭 Directions</a>
+                        <a class="btn-act"
+                            href="{% url 'shop_detail' shop.id %}{% if user_lat %}?lat={{ user_lat }}&lng={{ user_lng }}{% endif %}">📄
+                            Details</a>
+                        <a class="btn-act primary"
+                            href="{% url 'shop_detail' shop.id %}{% if user_lat %}?lat={{ user_lat }}&lng={{ user_lng }}{% endif %}">🔴
+                            Book Now</a>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="alert alert-info text-center py-5">
+                    <h5>No 24/7 shops available</h5>
+                    <p class="mb-0">Check back later for emergency service providers.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="text-center my-4">
+                <a href="{% url 'homepage' %}" class="btn btn-outline-primary">← Back to Home</a>
+            </div>
+        </div>
+
+        <script>
+            function getLocation() {
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(function (pos) {
+                        const lat = pos.coords.latitude; const lng = pos.coords.longitude;
+                        const params = new URLSearchParams(window.location.search);
+                        params.set('lat', lat); params.set('lng', lng);
+                        window.location.search = params.toString();
+                    }, function () { alert('Unable to get your location. Please enter it manually.'); });
+                } else { alert('Geolocation is not supported by your browser.'); }
+            }
+        </script>
+        {% endblock %}

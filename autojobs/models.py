@@ -82,8 +82,8 @@ class Mechanic(models.Model):
     verified = models.BooleanField(default=False, help_text='Verified mechanic badge')
     response_time_hours = models.IntegerField(default=24, help_text='Average response time in hours')
     hourly_rate = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True, help_text='Hourly rate in PHP')
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    created_at = models.DateTimeField(auto_now_add=True, null=True)
+    updated_at = models.DateTimeField(auto_now=True, null=True)
 
     def __str__(self):
         if self.shop:
@@ -160,8 +160,8 @@ class UserProfile(models.Model):
     total_bookings = models.IntegerField(default=0)
     total_spent = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
     favorite_shop_id = models.IntegerField(null=True, blank=True)
-    member_since = models.DateTimeField(auto_now_add=True)
-    last_active = models.DateTimeField(auto_now=True)
+    member_since = models.DateTimeField(auto_now_add=True, null=True)
+    last_active = models.DateTimeField(auto_now=True, null=True)
     
     # Achievements/Badges
     is_verified = models.BooleanField(default=False)
@@ -558,3 +558,6 @@ class Payment(models.Model):
     
     def __str__(self):
         return f"{self.user.username} - {self.amount} - {self.status}"
+
+
+#

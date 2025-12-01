@@ -30,6 +30,16 @@
                         
                         <div class="mb-3">
                             <p class="mb-1"><strong>Service:</strong> {{ booking.get_service_type_display|default:booking.service_type|default:"General" }}</p>
+                            {% if booking.specific_services %}
+                                <p class="mb-1"><strong>Specific Services:</strong> {{ booking.specific_services|join:", " }}</p>
+                            {% endif %}
+                            {% if booking.priority_level %}
+                                <p class="mb-1"><strong>Priority:</strong>
+                                    <span class="badge badge-{% if booking.priority_level == 'emergency' %}danger{% elif booking.priority_level == 'high' %}warning{% elif booking.priority_level == 'normal' %}info{% else %}secondary{% endif %}">
+                                        {{ booking.get_priority_level_display }}
+                                    </span>
+                                </p>
+                            {% endif %}
                             {% if booking.datetime %}
                                     <p class="mb-1"><strong>Date & Time:</strong> {{ booking.datetime|date:"M d, Y H:i" }}</p>
                                     {% if booking.duration_minutes %}
@@ -40,7 +50,68 @@
                                     {% endif %}
                             {% endif %}
                             <p class="mb-0"><strong>Booked:</strong> {{ booking.created_at|date:"M d, Y" }}</p>
+                            {% if booking.status_changed_at %}
+                                <p class="mb-0"><strong>Last Updated:</strong> {{ booking.status_changed_at|date:"M d, Y H:i" }}</p>
+                            {% endif %}
                         </div>
+
+                        {% if booking.vehicle_make or booking.vehicle_model or booking.vehicle_year %}
+                        <div class="mb-3">
+                            <h6 class="text-muted">Vehicle Details</h6>
+                            {% if booking.vehicle_make %}<p class="mb-1"><strong>Make:</strong> {{ booking.vehicle_make }}</p>{% endif %}
+                            {% if booking.vehicle_model %}<p class="mb-1"><strong>Model:</strong> {{ booking.vehicle_model }}</p>{% endif %}
+                            {% if booking.vehicle_year %}<p class="mb-1"><strong>Year:</strong> {{ booking.vehicle_year }}</p>{% endif %}
+                            {% if booking.vehicle_plate_number %}<p class="mb-1"><strong>Plate:</strong> {{ booking.vehicle_plate_number }}</p>{% endif %}
+                            {% if booking.vehicle_color %}<p class="mb-1"><strong>Color:</strong> {{ booking.vehicle_color }}</p>{% endif %}
+                            {% if booking.vehicle_mileage %}<p class="mb-1"><strong>Mileage:</strong> {{ booking.vehicle_mileage|floatformat:0 }} miles</p>{% endif %}
+                        </div>
+                        {% endif %}
+
+                        {% if booking.customer_phone or booking.customer_email or booking.customer_address %}
+                        <div class="mb-3">
+                            <h6 class="text-muted">Contact Information</h6>
+                            {% if booking.customer_phone %}<p class="mb-1"><strong>Phone:</strong> {{ booking.customer_phone }}</p>{% endif %}
+                            {% if booking.customer_email %}<p class="mb-1"><strong>Email:</strong> {{ booking.customer_email }}</p>{% endif %}
+                            {% if booking.customer_address %}<p class="mb-1"><strong>Address:</strong> {{ booking.customer_address }}</p>{% endif %}
+                        </div>
+                        {% endif %}
+
+                        {% if booking.pickup_location or booking.dropoff_location %}
+                        <div class="mb-3">
+                            <h6 class="text-muted">Location Services</h6>
+                            {% if booking.pickup_location %}<p class="mb-1"><strong>Pickup:</strong> {{ booking.pickup_location }}</p>{% endif %}
+                            {% if booking.dropoff_location %}<p class="mb-1"><strong>Dropoff:</strong> {{ booking.dropoff_location }}</p>{% endif %}
+                        </div>
+                        {% endif %}
+
+                        {% if booking.payment_method or booking.payment_status %}
+                        <div class="mb-3">
+                            <h6 class="text-muted">Payment</h6>
+                            {% if booking.payment_method %}<p class="mb-1"><strong>Method:</strong> {{ booking.get_payment_method_display }}</p>{% endif %}
+                            {% if booking.payment_status %}<p class="mb-1"><strong>Status:</strong>
+                                <span class="badge badge-{% if booking.payment_status == 'completed' %}success{% elif booking.payment_status == 'pending' %}warning{% elif booking.payment_status == 'failed' %}danger{% else %}secondary{% endif %}">
+                                    {{ booking.get_payment_status_display }}
+                                </span>
+                            </p>{% endif %}
+                        </div>
+                        {% endif %}
+
+                        {% if booking.follow_up_required or booking.customer_rating %}
+                        <div class="mb-3">
+                            <h6 class="text-muted">Follow-up & Feedback</h6>
+                            {% if booking.follow_up_required %}
+                                <p class="mb-1"><strong>Follow-up Required:</strong>
+                                    <span class="badge badge-warning">Yes</span>
+                                    {% if booking.follow_up_date %} on {{ booking.follow_up_date|date:"M d, Y" }}{% endif %}
+                                </p>
+                                {% if booking.follow_up_notes %}<p class="mb-1"><strong>Notes:</strong> {{ booking.follow_up_notes }}</p>{% endif %}
+                            {% endif %}
+                            {% if booking.customer_rating %}
+                                <p class="mb-1"><strong>Rating:</strong> {{ booking.customer_rating }}/5 ⭐</p>
+                                {% if booking.customer_feedback %}<p class="mb-1"><strong>Feedback:</strong> {{ booking.customer_feedback }}</p>{% endif %}
+                            {% endif %}
+                        </div>
+                        {% endif %}
 
                         {% if booking.notes %}
                             <p class="small"><strong>Notes:</strong> {{ booking.notes }}</p>
